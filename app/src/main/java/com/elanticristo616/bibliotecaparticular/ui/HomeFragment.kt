@@ -67,16 +67,21 @@ class HomeFragment : Fragment() {
 
     private fun loadBookOfDay(v: View) {
         Thread {
-            val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-            val id = classicIds[day % classicIds.size]
-            val book = ApiClient.bookById(id)
-            activity?.runOnUiThread {
-                if (book != null) {
-                    bookOfDay = book
-                    v.findViewById<TextView>(R.id.heroTitle).text = "Libro del día"
-                    v.findViewById<TextView>(R.id.heroText).text =
-                        "${book.title}, de ${book.displayAuthor()}. Gratis en ePub y PDF, sin cuenta."
+            try {
+                val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+                val id = classicIds[day % classicIds.size]
+                val book = ApiClient.bookById(id)
+                activity?.runOnUiThread {
+                    if (book != null) {
+                        bookOfDay = book
+                        v.findViewById<TextView>(R.id.heroTitle).text = "Libro del día"
+                        v.findViewById<TextView>(R.id.heroText).text =
+                            "${book.title}, de ${book.displayAuthor()}. Gratis en ePub y PDF, sin cuenta."
+                    }
                 }
+            } catch (_: Exception) {
+                // Un error de red o de parseo jamás cierra la app: se queda el
+                // texto por defecto del Libro del día.
             }
         }.start()
     }
@@ -91,18 +96,25 @@ class HomeFragment : Fragment() {
         val status = v.findViewById<TextView>(R.id.homeStatus)
         status.text = "Cargando…"
         Thread {
-            val books: List<Book> = when (currentSource) {
-                "clasicos" -> ApiClient.classicsGutendex()
-                "novelas" -> ApiClient.searchOpenLibrary("novel")
-                "poesia" -> ApiClient.searchOpenLibrary("poetry")
-                else -> ApiClient.popularGutendex()
-            }
-            activity?.runOnUiThread {
-                if (books.isEmpty()) {
+            try {
+                val books: List<Book> = when (currentSource) {
+                    "clasicos" -> ApiClient.classicsGutendex()
+                    "novelas" -> ApiClient.searchOpenLibrary("novel")
+                    "poesia" -> ApiClient.searchOpenLibrary("poetry")
+                    else -> ApiClient.popularGutendex()
+                }
+                activity?.runOnUiThread {
+                    if (books.isEmpty()) {
+                        status.text = "Sin conexión. Revisa tu internet e inténtalo de nuevo."
+                    } else {
+                        status.text = ""
+                        adapter.update(books)
+                    }
+                }
+            } catch (_: Exception) {
+                // Un error de red o un JSON que no es JSON jamás cierra la app.
+                activity?.runOnUiThread {
                     status.text = "Sin conexión. Revisa tu internet e inténtalo de nuevo."
-                } else {
-                    status.text = ""
-                    adapter.update(books)
                 }
             }
         }.start()

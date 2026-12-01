@@ -39,4 +39,10 @@ class OpenLibraryParserTest {
         assertNull(b.epubUrl)
         assertEquals("https://openlibrary.org/works/OL123W", b.openLibraryUrl)
     }
+
+    @Test fun htmlNoEsJson_devuelveVacioSinLanzar() {
+        val html = "<html><body>Error 503</body></html>"
+        assertTrue(OpenLibraryParser.parseSearch(html).isEmpty())
+        assertTrue(OpenLibraryParser.parseSearch("").isEmpty())
+    }
 }

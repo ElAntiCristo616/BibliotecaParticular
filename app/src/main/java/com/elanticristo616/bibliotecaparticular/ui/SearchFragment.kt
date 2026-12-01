@@ -31,12 +31,17 @@ class SearchFragment : Fragment() {
             if (q.isBlank()) { status.text = "Escribe un título o un autor."; return@setOnClickListener }
             status.text = "Buscando…"
             Thread {
-                val results = mutableListOf<Book>()
-                results += ApiClient.searchGutendex(q)
-                results += ApiClient.searchOpenLibrary(q)
-                activity?.runOnUiThread {
-                    if (results.isEmpty()) status.text = "Sin conexión o sin resultados para «$q»."
-                    else { status.text = "${results.size} resultados"; adapter.update(results) }
+                try {
+                    val results = mutableListOf<Book>()
+                    results += ApiClient.searchGutendex(q)
+                    results += ApiClient.searchOpenLibrary(q)
+                    activity?.runOnUiThread {
+                        if (results.isEmpty()) status.text = "Sin conexión o sin resultados para «$q»."
+                        else { status.text = "${results.size} resultados"; adapter.update(results) }
+                    }
+                } catch (_: Exception) {
+                    // Un error de red o un JSON que no es JSON jamás cierra la app.
+                    activity?.runOnUiThread { status.text = "Sin conexión o sin resultados para «$q»." }
                 }
             }.start()
         }

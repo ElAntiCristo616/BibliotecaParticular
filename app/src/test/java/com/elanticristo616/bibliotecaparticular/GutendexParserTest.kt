@@ -49,4 +49,19 @@ class GutendexParserTest {
     @Test fun emptyResults_returnsEmptyList() {
         assertTrue(GutendexParser.parseSearch("""{"count":0,"results":[]}""").isEmpty())
     }
+
+    @Test fun htmlNoEsJson_searchDevuelveVacioSinLanzar() {
+        val html = "<html><head><title>Error</title></head><body>Cloudflare</body></html>"
+        assertTrue(GutendexParser.parseSearch(html).isEmpty())
+    }
+
+    @Test fun htmlNoEsJson_singleDevuelveNullSinLanzar() {
+        val html = "<html><body>Error 503</body></html>"
+        assertNull(GutendexParser.parseSingle(html))
+    }
+
+    @Test fun textoVacio_searchDevuelveVacioSinLanzar() {
+        assertTrue(GutendexParser.parseSearch("").isEmpty())
+        assertNull(GutendexParser.parseSingle(""))
+    }
 }

@@ -50,4 +50,34 @@ class CrashReporterTest {
         assertTrue(reporte.contains("fallo de prueba"))
         assertTrue(reporte.contains("RuntimeException"))
     }
+
+    @Test
+    fun formatReportIncluyeVersion() {
+        val reporte = CrashReporter.formatReport("main", RuntimeException("x"), "1.0.2")
+        assertTrue(reporte.contains("Versión: 1.0.2"))
+    }
+
+    @Test
+    fun saveReportGuardaEnInternoYExterno() {
+        val externo = tmp.newFolder("externo")
+        CrashReporter.saveReport(tmp.root, externo, "Error de prueba")
+        assertEquals("Error de prueba", CrashReporter.pendingCrash(tmp.root))
+        assertEquals("Error de prueba", CrashReporter.pendingCrashExternal(externo))
+    }
+
+    @Test
+    fun saveReportSinExternoNoFalla() {
+        CrashReporter.saveReport(tmp.root, null, "Error de prueba")
+        assertEquals("Error de prueba", CrashReporter.pendingCrash(tmp.root))
+        assertNull(CrashReporter.pendingCrashExternal(null))
+    }
+
+    @Test
+    fun clearBorraInternoYExterno() {
+        val externo = tmp.newFolder("externo2")
+        CrashReporter.saveReport(tmp.root, externo, "Error de prueba")
+        CrashReporter.clear(tmp.root, externo)
+        assertNull(CrashReporter.pendingCrash(tmp.root))
+        assertNull(CrashReporter.pendingCrashExternal(externo))
+    }
 }

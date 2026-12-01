@@ -21,13 +21,25 @@ data class Book(
 }
 
 object GutendexParser {
+    /** Una respuesta que no es JSON (página de error, Cloudflare, portal cautivo)
+     * JAMÁS debe cerrar la app: se devuelve lista vacía. */
     fun parseSearch(json: String): List<Book> {
-        val root = JSONObject(json)
-        val arr = root.optJSONArray("results") ?: return emptyList()
-        return (0 until arr.length()).mapNotNull { parseBook(arr.optJSONObject(it)) }
+        return try {
+            val root = JSONObject(json)
+            val arr = root.optJSONArray("results") ?: return emptyList()
+            (0 until arr.length()).mapNotNull { parseBook(arr.optJSONObject(it)) }
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
-    fun parseSingle(json: String): Book? = parseBook(JSONObject(json))
+    fun parseSingle(json: String): Book? {
+        return try {
+            parseBook(JSONObject(json))
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun parseBook(o: JSONObject?): Book? {
         if (o == null) return null
@@ -62,10 +74,15 @@ object GutendexParser {
 }
 
 object OpenLibraryParser {
+    /** Igual que GutendexParser: si la respuesta no es JSON, lista vacía, sin cerrar la app. */
     fun parseSearch(json: String): List<Book> {
-        val root = JSONObject(json)
-        val arr = root.optJSONArray("docs") ?: return emptyList()
-        return (0 until arr.length()).mapNotNull { parseDoc(arr.optJSONObject(it)) }
+        return try {
+            val root = JSONObject(json)
+            val arr = root.optJSONArray("docs") ?: return emptyList()
+            (0 until arr.length()).mapNotNull { parseDoc(arr.optJSONObject(it)) }
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
     fun parseDoc(o: JSONObject?): Book? {

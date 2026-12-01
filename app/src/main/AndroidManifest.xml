@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application
+        android:name=".BibliotecaApp"
         android:allowBackup="true"
         android:icon="@drawable/ic_book"
         android:label="Biblioteca Particular"
@@ -13,6 +14,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".ui.CrashActivity" android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <activity android:name=".ui.BookDetailActivity" android:exported="false" />
         <activity android:name=".ui.EpubReaderActivity" android:exported="false" />
         <activity android:name=".ui.PdfReaderActivity" android:exported="false" />
