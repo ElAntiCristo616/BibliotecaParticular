@@ -17,22 +17,31 @@
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp" />
             <TextView android:id="@+id/chipPoesia" style="@style/Chip" android:text="Poesía"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" />
+            <TextView android:id="@+id/chipEspanol" style="@style/Chip" android:text="En español"
                 android:layout_width="wrap_content" android:layout_height="wrap_content" />
         </LinearLayout>
     </HorizontalScrollView>
     <LinearLayout android:id="@+id/heroCard" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_margin="16dp" android:background="@drawable/hero_bg" android:padding="16dp"
         android:orientation="horizontal">
-        <TextView android:layout_width="76dp" android:layout_height="112dp"
-            android:background="#FFFFFF" android:text="DON\nQUIJOTE" android:textColor="#7b1fa2"
-            android:textStyle="bold" android:textSize="12sp" android:gravity="center"
-            android:padding="6dp" />
+        <FrameLayout android:layout_width="76dp" android:layout_height="112dp"
+            android:background="#FFFFFF">
+            <TextView android:id="@+id/heroCoverTitle" android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="DON&#10;QUIJOTE" android:textColor="#7b1fa2"
+                android:textStyle="bold" android:textSize="12sp" android:gravity="center"
+                android:padding="6dp" android:maxLines="6" android:ellipsize="end" />
+            <ImageView android:id="@+id/heroCover" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:scaleType="centerCrop" />
+        </FrameLayout>
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
             android:orientation="vertical" android:layout_marginStart="12dp">
             <TextView android:id="@+id/heroTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="Libro del día" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
             <TextView android:id="@+id/heroText" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Don Quijote de la Mancha, gratis en ePub y PDF, sin cuenta."
+                android:text="Don Quijote de la Mancha, gratis en ePub y PDF."
                 android:textColor="#FFFFFF" android:textSize="12sp" android:alpha="0.85"
                 android:layout_marginTop="6dp" android:layout_marginBottom="10dp" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"

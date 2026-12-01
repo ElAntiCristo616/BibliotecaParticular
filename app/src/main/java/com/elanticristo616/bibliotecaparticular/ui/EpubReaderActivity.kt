@@ -24,6 +24,11 @@ class EpubReaderActivity : AppCompatActivity() {
     private lateinit var store: LibraryStore
     private lateinit var key: String
     private lateinit var webView: WebView
+    private lateinit var extractDir: File
+    private var tempPath: String? = null
+    /** Con book_temp_path se lee un archivo temporal: no se lee ni se escribe
+     *  ninguna posición en LibraryStore (la navegación sigue en memoria). */
+    private val tempMode: Boolean get() = tempPath != null
     private var chapters: List<File> = emptyList()
     private var chapterIndex = 0
     private var pendingScrollY = 0
@@ -35,6 +40,17 @@ class EpubReaderActivity : AppCompatActivity() {
         setContentView(R.layout.activity_epub_reader)
         store = LibraryStore(File(filesDir, "library.json"))
         key = intent.getStringExtra("book_key") ?: ""
+        tempPath = intent.getStringExtra("book_temp_path")
+        extractDir = if (tempMode) {
+            // Directorio propio por archivo temporal: no pisa la extracción
+            // de un libro descargado con la misma clave.
+            val hash = tempPath!!.hashCode().let {
+                Integer.toUnsignedString(it, 16)
+            }
+            File(cacheDir, "epub/temp_$hash")
+        } else {
+            File(cacheDir, "epub/$key")
+        }
         val settings = SettingsStore(SharedPrefsStore(this))
         darkMode = settings.darkMode
         fontSize = settings.fontSize
@@ -49,7 +65,7 @@ class EpubReaderActivity : AppCompatActivity() {
                 }
             }
         }
-        val saved = store.find(key)
+        val saved = if (tempMode) null else store.find(key)
         chapterIndex = saved?.epubChapter ?: 0
         pendingScrollY = saved?.epubScrollY ?: 0
 
@@ -58,8 +74,11 @@ class EpubReaderActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnEpubClose).setOnClickListener { savePosition(); finish() }
 
         Thread {
-            val book = store.find(key)
-            val file = book?.let { File(it.localPath) }
+            val file = if (tempMode) {
+                File(tempPath!!).takeIf { it.exists() }
+            } else {
+                store.find(key)?.let { File(it.localPath) }
+            }
             val list = if (file != null && file.exists()) extractAndParse(file) else emptyList()
             runOnUiThread {
                 if (list.isEmpty()) {
@@ -69,14 +88,14 @@ class EpubReaderActivity : AppCompatActivity() {
                 }
                 chapters = list
                 if (chapterIndex !in chapters.indices) chapterIndex = 0
-                store.updatePosition(key) { it.copy(epubTotalChapters = chapters.size) }
+                if (!tempMode) store.updatePosition(key) { it.copy(epubTotalChapters = chapters.size) }
                 showChapter(chapterIndex)
             }
         }.start()
     }
 
     private fun extractAndParse(epub: File): List<File> {
-        val outDir = File(cacheDir, "epub/$key").apply { mkdirs() }
+        val outDir = extractDir.apply { mkdirs() }
         if (outDir.listFiles()?.isEmpty() != false) {
             ZipInputStream(FileInputStream(epub)).use { zip ->
                 var entry = zip.nextEntry
@@ -161,6 +180,7 @@ img{max-width:100%;height:auto}</style></head><body>$raw</body></html>"""
     }
 
     private fun savePosition() {
+        if (tempMode) return
         store.updatePosition(key) {
             it.copy(epubChapter = chapterIndex, epubScrollY = webView.scrollY)
         }

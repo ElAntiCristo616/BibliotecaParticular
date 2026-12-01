@@ -46,10 +46,14 @@ class BookDetailActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.detailSummary).text =
             if (summary.isBlank()) "Sin resumen disponible." else summary
         findViewById<TextView>(R.id.detailSource).text = "Libro gratis"
-        CoverLoader.load(cacheDir, coverUrl, findViewById(R.id.detailCover), 0xFF1565C0.toInt())
+        CoverLoader.load(
+            cacheDir, coverUrl, findViewById(R.id.detailCover),
+            0xFF1565C0.toInt(), title, author
+        )
 
         val btnEpub = findViewById<Button>(R.id.btnDownloadEpub)
         val btnPdf = findViewById<Button>(R.id.btnDownloadPdf)
+        val btnReadNow = findViewById<Button>(R.id.btnReadNow)
         val btnView = findViewById<Button>(R.id.btnViewOnline)
         val progress = findViewById<ProgressBar>(R.id.downloadProgress)
         val progressText = findViewById<TextView>(R.id.downloadProgressText)
@@ -87,7 +91,50 @@ class BookDetailActivity : AppCompatActivity() {
             }
         } else btnView.visibility = View.GONE
 
+        // Leer ahora: abre el lector sin guardar el libro en Biblioteca.
+        if (epubUrl != null || pdfUrl != null) {
+            btnReadNow.visibility = View.VISIBLE
+            btnReadNow.setOnClickListener { readNow(epubUrl, pdfUrl, progress, progressText) }
+        } else btnReadNow.visibility = View.GONE
+
         findViewById<Button>(R.id.btnBack).setOnClickListener { finish() }
+    }
+
+    /** Lee sin descargar: si ya está en Biblioteca abre el lector directo;
+     *  si no, baja el libro a la caché temporal y lo abre de inmediato. */
+    private fun readNow(epubUrl: String?, pdfUrl: String?, bar: ProgressBar, label: TextView) {
+        val existing = store.find(key)
+        if (existing != null) {
+            if (existing.format == "epub") openEpub() else openPdf()
+            return
+        }
+        val url = epubUrl ?: pdfUrl ?: run {
+            Toast.makeText(this, "Este libro no tiene texto para leer aquí.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val format = if (epubUrl != null) "epub" else "pdf"
+        if (!ApiClient.isOnline(this)) {
+            Toast.makeText(this, "Sin conexión", Toast.LENGTH_SHORT).show()
+            return
+        }
+        bar.visibility = View.VISIBLE
+        label.visibility = View.VISIBLE
+        label.text = "Descargando… 0%"
+        Thread {
+            val dest = File(File(cacheDir, "temp"), DownloadNames.safeFileName(key, format))
+            val ok = ApiClient.downloadBook(url, format, dest, title, author) { p ->
+                runOnUiThread { bar.progress = p; label.text = "Descargando… $p%" }
+            }
+            runOnUiThread {
+                bar.visibility = View.GONE
+                label.visibility = View.GONE
+                if (!ok) {
+                    Toast.makeText(this, "No se pudo descargar. Inténtalo de nuevo.", Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+                if (format == "epub") openEpub(dest.absolutePath) else openPdf(dest.absolutePath)
+            }
+        }.start()
     }
 
     private fun download(url: String, format: String, bar: ProgressBar, label: TextView) {
@@ -100,7 +147,7 @@ class BookDetailActivity : AppCompatActivity() {
         label.text = "Descargando… 0%"
         Thread {
             val dest = File(File(filesDir, "books"), DownloadNames.safeFileName(key, format))
-            val ok = ApiClient.downloadFile(url, dest) { p ->
+            val ok = ApiClient.downloadBook(url, format, dest, title, author) { p ->
                 runOnUiThread { bar.progress = p; label.text = "Descargando… $p%" }
             }
             runOnUiThread {
@@ -119,15 +166,17 @@ class BookDetailActivity : AppCompatActivity() {
         }.start()
     }
 
-    private fun openEpub() {
+    private fun openEpub(tempPath: String? = null) {
         val i = Intent(this, EpubReaderActivity::class.java)
         i.putExtra("book_key", key)
+        if (tempPath != null) i.putExtra("book_temp_path", tempPath)
         startActivity(i)
     }
 
-    private fun openPdf() {
+    private fun openPdf(tempPath: String? = null) {
         val i = Intent(this, PdfReaderActivity::class.java)
         i.putExtra("book_key", key)
+        if (tempPath != null) i.putExtra("book_temp_path", tempPath)
         startActivity(i)
     }
 }

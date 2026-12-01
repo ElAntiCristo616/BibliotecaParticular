@@ -17,6 +17,10 @@ import java.io.File
 class PdfReaderActivity : AppCompatActivity() {
     private lateinit var store: LibraryStore
     private lateinit var key: String
+    private var tempPath: String? = null
+    /** Con book_temp_path se lee un archivo temporal: no se lee ni se escribe
+     *  ninguna posición en LibraryStore (la navegación sigue en memoria). */
+    private val tempMode: Boolean get() = tempPath != null
     private var renderer: PdfRenderer? = null
     private var pageIndex = 0
     private var totalPages = 0
@@ -27,13 +31,18 @@ class PdfReaderActivity : AppCompatActivity() {
         setContentView(R.layout.activity_pdf_reader)
         store = LibraryStore(File(filesDir, "library.json"))
         key = intent.getStringExtra("book_key") ?: ""
-        val book = store.find(key)
-        val file = book?.let { File(it.localPath) }
+        tempPath = intent.getStringExtra("book_temp_path")
+        val book = if (tempMode) null else store.find(key)
+        val file = if (tempMode) {
+            File(tempPath!!).takeIf { it.exists() }
+        } else {
+            book?.let { File(it.localPath) }
+        }
         if (file == null || !file.exists()) {
             Toast.makeText(this, "PDF no encontrado.", Toast.LENGTH_LONG).show()
             finish(); return
         }
-        pageIndex = book.pdfPage
+        pageIndex = book?.pdfPage ?: 0
         try {
             val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
             renderer = PdfRenderer(pfd)
@@ -43,7 +52,7 @@ class PdfReaderActivity : AppCompatActivity() {
             finish(); return
         }
         if (pageIndex !in 0 until totalPages) pageIndex = 0
-        store.updatePosition(key) { it.copy(pdfTotalPages = totalPages) }
+        if (!tempMode) store.updatePosition(key) { it.copy(pdfTotalPages = totalPages) }
 
         findViewById<Button>(R.id.btnPrevPage).setOnClickListener { goPage(pageIndex - 1) }
         findViewById<Button>(R.id.btnNextPage).setOnClickListener { goPage(pageIndex + 1) }
@@ -71,6 +80,7 @@ class PdfReaderActivity : AppCompatActivity() {
     }
 
     private fun savePosition() {
+        if (tempMode) return
         store.updatePosition(key) { it.copy(pdfPage = pageIndex) }
     }
 

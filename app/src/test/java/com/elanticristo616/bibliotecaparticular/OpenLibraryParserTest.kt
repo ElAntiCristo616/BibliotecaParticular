@@ -31,6 +31,7 @@ class OpenLibraryParserTest {
             b.epubUrl
         )
         assertEquals("https://openlibrary.org/works/OL34754182W", b.openLibraryUrl)
+        assertEquals("donquijotedelam0000cerv", b.iaId)
     }
 
     @Test fun bookWithoutFreeText_hasNoEpubButKeepsPage() {

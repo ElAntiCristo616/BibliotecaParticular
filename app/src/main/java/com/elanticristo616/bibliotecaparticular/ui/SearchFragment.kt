@@ -34,10 +34,12 @@ class SearchFragment : Fragment() {
                 try {
                     val results = mutableListOf<Book>()
                     results += ApiClient.searchGutendex(q)
+                    results += ApiClient.searchGutendexEs(q)
                     results += ApiClient.searchOpenLibrary(q)
+                    val unique = results.distinctBy { it.key }
                     activity?.runOnUiThread {
-                        if (results.isEmpty()) status.text = "Sin conexión o sin resultados para «$q»."
-                        else { status.text = "${results.size} resultados"; adapter.update(results) }
+                        if (unique.isEmpty()) status.text = "Sin conexión o sin resultados para «$q»."
+                        else { status.text = "${unique.size} resultados"; adapter.update(unique) }
                     }
                 } catch (_: Exception) {
                     // Un error de red o un JSON que no es JSON jamás cierra la app.

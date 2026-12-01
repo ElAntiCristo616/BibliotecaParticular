@@ -23,6 +23,7 @@ class BookAdapter(
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
         val cover: ImageView = v.findViewById(R.id.itemCover)
+        val coverInitial: TextView = v.findViewById(R.id.itemCoverInitial)
         val title: TextView = v.findViewById(R.id.itemTitle)
         val author: TextView = v.findViewById(R.id.itemAuthor)
     }
@@ -37,7 +38,18 @@ class BookAdapter(
         h.title.text = b.title
         h.author.text = b.displayAuthor()
         val color = placeholderColors[Math.floorMod(b.key.hashCode(), placeholderColors.size)]
-        CoverLoader.load(h.itemView.context.cacheDir, b.coverUrl, h.cover, color)
+        // Inicial del título sobre el rectángulo de color; se oculta solo
+        // cuando llega la portada de verdad (y solo si la vista sigue
+        // mostrando este mismo libro: el tag protege del reciclado).
+        h.coverInitial.text = b.title.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+        h.coverInitial.visibility = View.VISIBLE
+        h.cover.tag = b.coverUrl
+        CoverLoader.load(
+            h.itemView.context.cacheDir, b.coverUrl, h.cover, color,
+            b.title, b.author
+        ) { ok ->
+            if (h.cover.tag == b.coverUrl && ok) h.coverInitial.visibility = View.GONE
+        }
         h.itemView.setOnClickListener { onClick(b) }
     }
 

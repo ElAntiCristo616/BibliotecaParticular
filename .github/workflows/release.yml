@@ -34,7 +34,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BibliotecaParticular-1.0.2
+          name: BibliotecaParticular-1.0.3
           path: app/build/outputs/apk/release/app-release.apk
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')

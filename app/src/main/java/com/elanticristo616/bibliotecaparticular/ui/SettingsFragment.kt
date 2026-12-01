@@ -47,6 +47,15 @@ class SettingsFragment : Fragment() {
             }
         }
 
+        // Versión real tomada del paquete, no un texto fijo.
+        val about = v.findViewById<TextView>(R.id.aboutText)
+        val version = try {
+            requireContext().packageManager
+                .getPackageInfo(requireContext().packageName, 0).versionName
+        } catch (_: Exception) { null }
+        about.text = if (version.isNullOrBlank()) "Biblioteca Particular"
+            else "Biblioteca Particular\nVersión $version"
+
         return v
     }
 }
