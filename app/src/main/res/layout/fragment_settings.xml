@@ -27,10 +27,7 @@
             android:text="Acerca de" android:textSize="14sp" android:textStyle="bold"
             android:textColor="@color/text" android:layout_marginTop="16dp" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Biblioteca Particular 1.0.0&#10;Sin anuncios y sin cuentas.&#10;&#10;Fuentes de libros gratuitos y legales:&#10;• Project Gutenberg (gutendex.com)&#10;• Open Library (openlibrary.org)&#10;• Standard Ebooks (standardebooks.org)"
+            android:text="Biblioteca Particular 1.0.0&#10;Sin anuncios y sin cuentas."
             android:textColor="@color/muted" android:layout_marginTop="8dp" />
-        <TextView android:id="@+id/aboutStandardEbooks" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="Abrir Standard Ebooks →" android:textColor="@color/accent"
-            android:layout_marginTop="12dp" android:textStyle="bold" />
     </LinearLayout>
 </ScrollView>

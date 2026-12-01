@@ -26,7 +26,7 @@
             android:layout_marginTop="8dp" android:text="Descargar PDF"
             android:backgroundTint="@color/accent" android:textColor="#FFFFFF" />
         <Button android:id="@+id/btnViewOnline" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="Ver ficha en Open Library" android:visibility="gone" />
+            android:layout_marginTop="8dp" android:text="Ver ficha en línea" android:visibility="gone" />
         <ProgressBar android:id="@+id/downloadProgress" style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:max="100" android:visibility="gone" />

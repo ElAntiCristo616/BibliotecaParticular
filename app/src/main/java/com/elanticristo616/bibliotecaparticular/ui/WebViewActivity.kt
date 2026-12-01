@@ -12,7 +12,7 @@ class WebViewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_webview)
         findViewById<TextView>(R.id.webTitle).text =
-            intent.getStringExtra("title") ?: "Standard Ebooks"
+            intent.getStringExtra("title") ?: "Biblioteca Particular"
         val web = findViewById<WebView>(R.id.webView)
         web.settings.javaScriptEnabled = true
         web.webViewClient = WebViewClient()

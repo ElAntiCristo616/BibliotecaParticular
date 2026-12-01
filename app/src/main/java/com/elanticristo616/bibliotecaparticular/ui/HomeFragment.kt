@@ -29,8 +29,8 @@ class HomeFragment : Fragment() {
         recycler.adapter = adapter
 
         val chips = mapOf(
-            R.id.chipForYou to "para_ti", R.id.chipGutenberg to "gutenberg",
-            R.id.chipOpenLibrary to "openlibrary", R.id.chipClassics to "clasicos"
+            R.id.chipForYou to "para_ti", R.id.chipClasicos to "clasicos",
+            R.id.chipNovelas to "novelas", R.id.chipPoesia to "poesia"
         )
         chips.forEach { (id, source) ->
             v.findViewById<TextView>(id).setOnClickListener {
@@ -92,9 +92,9 @@ class HomeFragment : Fragment() {
         status.text = "Cargando…"
         Thread {
             val books: List<Book> = when (currentSource) {
-                "gutenberg" -> ApiClient.popularGutendex()
-                "openlibrary" -> ApiClient.searchOpenLibrary("classic literature")
                 "clasicos" -> ApiClient.classicsGutendex()
+                "novelas" -> ApiClient.searchOpenLibrary("novel")
+                "poesia" -> ApiClient.searchOpenLibrary("poetry")
                 else -> ApiClient.popularGutendex()
             }
             activity?.runOnUiThread {

@@ -45,9 +45,7 @@ class BookDetailActivity : AppCompatActivity() {
             if (author.isBlank()) "Autor desconocido" else author
         findViewById<TextView>(R.id.detailSummary).text =
             if (summary.isBlank()) "Sin resumen disponible." else summary
-        findViewById<TextView>(R.id.detailSource).text =
-            if (intent.getStringExtra("book_source") == "openlibrary") "Fuente: Open Library"
-            else "Fuente: Project Gutenberg"
+        findViewById<TextView>(R.id.detailSource).text = "Libro gratis"
         CoverLoader.load(cacheDir, coverUrl, findViewById(R.id.detailCover), 0xFF1565C0.toInt())
 
         val btnEpub = findViewById<Button>(R.id.btnDownloadEpub)
@@ -83,7 +81,7 @@ class BookDetailActivity : AppCompatActivity() {
 
         if (!free && olUrl != null) {
             btnView.visibility = View.VISIBLE
-            btnView.text = "Ver ficha en Open Library"
+            btnView.text = "Ver ficha en línea"
             btnView.setOnClickListener {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(olUrl)))
             }

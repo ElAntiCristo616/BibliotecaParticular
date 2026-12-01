@@ -29,7 +29,7 @@ class SearchFragment : Fragment() {
         v.findViewById<Button>(R.id.btnSearch).setOnClickListener {
             val q = input.text.toString().trim()
             if (q.isBlank()) { status.text = "Escribe un título o un autor."; return@setOnClickListener }
-            status.text = "Buscando en Gutenberg y Open Library…"
+            status.text = "Buscando…"
             Thread {
                 val results = mutableListOf<Book>()
                 results += ApiClient.searchGutendex(q)

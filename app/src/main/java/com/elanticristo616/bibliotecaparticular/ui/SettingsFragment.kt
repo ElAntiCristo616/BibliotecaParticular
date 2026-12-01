@@ -1,6 +1,5 @@
 package com.elanticristo616.bibliotecaparticular.ui
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -48,12 +47,6 @@ class SettingsFragment : Fragment() {
             }
         }
 
-        v.findViewById<TextView>(R.id.aboutStandardEbooks).setOnClickListener {
-            val i = Intent(requireContext(), WebViewActivity::class.java)
-            i.putExtra("url", "https://standardebooks.org")
-            i.putExtra("title", "Standard Ebooks")
-            startActivity(i)
-        }
         return v
     }
 }
