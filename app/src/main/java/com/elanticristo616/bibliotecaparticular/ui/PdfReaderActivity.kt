@@ -57,7 +57,7 @@ class PdfReaderActivity : AppCompatActivity() {
         val page = renderer?.openPage(pageIndex) ?: return
         val scale = (2 * zoom).toInt()
         val bmp = Bitmap.createBitmap(page.width * scale, page.height * scale, Bitmap.Config.ARGB_8888)
-        page.render(bmp, null, null, Bitmap.Config.ARGB_8888)
+        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
         page.close()
         findViewById<ImageView>(R.id.pdfImage).setImageBitmap(bmp)
         findViewById<TextView>(R.id.pdfPageLabel).text = "Página ${pageIndex + 1} de $totalPages"
