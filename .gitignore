@@ -1,0 +1,8 @@
+*.keystore
+signing/
+build/
+.gradle/
+local.properties
+*.iml
+.DS_Store
+/app/build/

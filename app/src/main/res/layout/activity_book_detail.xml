@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+        <Button android:id="@+id/btnBack" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="← Volver" />
+        <ImageView android:id="@+id/detailCover" android:layout_width="160dp" android:layout_height="220dp"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="12dp"
+            android:scaleType="centerCrop" android:background="#1565C0" />
+        <TextView android:id="@+id/detailTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="20sp" android:textStyle="bold" android:textColor="@color/text"
+            android:gravity="center" android:layout_marginTop="12dp" />
+        <TextView android:id="@+id/detailAuthor" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="14sp" android:textColor="@color/muted" android:gravity="center" />
+        <TextView android:id="@+id/detailSource" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="12sp" android:textColor="@color/accent" android:gravity="center"
+            android:layout_marginTop="6dp" />
+        <TextView android:id="@+id/detailSummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="14sp" android:textColor="@color/text" android:layout_marginTop="16dp" />
+        <Button android:id="@+id/btnDownloadEpub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:text="Descargar ePub"
+            android:backgroundTint="@color/accent" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/btnDownloadPdf" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Descargar PDF"
+            android:backgroundTint="@color/accent" android:textColor="#FFFFFF" />
+        <Button android:id="@+id/btnViewOnline" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Ver ficha en Open Library" android:visibility="gone" />
+        <ProgressBar android:id="@+id/downloadProgress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:max="100" android:visibility="gone" />
+        <TextView android:id="@+id/downloadProgressText" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:textColor="@color/muted" android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>
