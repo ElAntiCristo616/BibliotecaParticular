@@ -140,24 +140,30 @@ object OpenLibraryParser {
         )
     }
 
-    /** Primer identificador de Archive.org con acceso público en una búsqueda
-     *  por título+autor (para el respaldo de descarga). Null si no hay. */
-    fun firstPublicArchiveId(json: String): String? {
+    /** Identificadores de Archive.org con acceso público en una búsqueda
+     *  por título+autor (hasta 5, para probar varios respaldos en orden). */
+    fun publicArchiveIds(json: String): List<String> {
         return try {
             val root = JSONObject(json)
-            val arr = root.optJSONArray("docs") ?: return null
+            val arr = root.optJSONArray("docs") ?: return emptyList()
+            val out = mutableListOf<String>()
             for (i in 0 until arr.length()) {
+                if (out.size >= 5) break
                 val o = arr.optJSONObject(i) ?: continue
                 if (o.optString("ebook_access", "") != "public") continue
                 val ia = o.optJSONArray("ia")
                 if (ia != null && ia.length() > 0) {
                     val id = ia.optString(0, "")
-                    if (id.isNotBlank()) return id
+                    if (id.isNotBlank() && id !in out) out.add(id)
                 }
             }
-            null
-        } catch (_: Exception) { null }
+            out
+        } catch (_: Exception) { emptyList() }
     }
+
+    /** Primer identificador de Archive.org con acceso público en una búsqueda
+     *  por título+autor (para el respaldo de descarga). Null si no hay. */
+    fun firstPublicArchiveId(json: String): String? = publicArchiveIds(json).firstOrNull()
 
     /** Portada del primer documento de una búsqueda por título+autor. */
     fun parseFirstCover(json: String): String? {

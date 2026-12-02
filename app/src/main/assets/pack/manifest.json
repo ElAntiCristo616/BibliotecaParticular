@@ -1,0 +1,233 @@
+[
+  {
+    "slug": "alice_in_wonderland",
+    "title": "Alice's Adventures in Wonderland",
+    "author": "Lewis Carroll",
+    "lang": "eng",
+    "size": 114978
+  },
+  {
+    "slug": "don_alvaro",
+    "title": "Don Álvaro o la fuerza del sino",
+    "author": "Duque de Rivas",
+    "lang": "spa",
+    "size": 2838121
+  },
+  {
+    "slug": "don_juan_tenorio",
+    "title": "Don Juan Tenorio",
+    "author": "José Zorrilla",
+    "lang": "spa",
+    "size": 5607786
+  },
+  {
+    "slug": "don_quijote",
+    "title": "Don Quijote",
+    "author": "Miguel de Cervantes",
+    "lang": "spa",
+    "size": 1667627
+  },
+  {
+    "slug": "dorian_gray",
+    "title": "The Picture of Dorian Gray",
+    "author": "Oscar Wilde",
+    "lang": "eng",
+    "size": 634153
+  },
+  {
+    "slug": "dracula",
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "lang": "eng",
+    "size": 634014
+  },
+  {
+    "slug": "el_burlador_de_sevilla",
+    "title": "El burlador de Sevilla",
+    "author": "Tirso de Molina",
+    "lang": "spa",
+    "size": 1433827
+  },
+  {
+    "slug": "el_buscon",
+    "title": "El buscón",
+    "author": "Francisco de Quevedo",
+    "lang": "spa",
+    "size": 333834
+  },
+  {
+    "slug": "el_cantar_de_mio_cid",
+    "title": "El cantar de Mio Cid",
+    "author": "",
+    "lang": "spa",
+    "size": 495887
+  },
+  {
+    "slug": "el_lazarillo_de_tormes",
+    "title": "El Lazarillo de Tormes",
+    "author": "",
+    "lang": "spa",
+    "size": 4041367
+  },
+  {
+    "slug": "el_licenciado_vidriera",
+    "title": "El licenciado Vidriera",
+    "author": "Miguel de Cervantes",
+    "lang": "spa",
+    "size": 3283150
+  },
+  {
+    "slug": "el_principe",
+    "title": "El Príncipe",
+    "author": "Nicolás Maquiavelo",
+    "lang": "spa",
+    "size": 215944
+  },
+  {
+    "slug": "frankenstein",
+    "title": "Frankenstein",
+    "author": "Mary Shelley",
+    "lang": "eng",
+    "size": 685756
+  },
+  {
+    "slug": "huckleberry_finn",
+    "title": "Adventures of Huckleberry Finn",
+    "author": "Mark Twain",
+    "lang": "eng",
+    "size": 807158
+  },
+  {
+    "slug": "jane_eyre",
+    "title": "Jane Eyre",
+    "author": "Charlotte Brontë",
+    "lang": "eng",
+    "size": 663158
+  },
+  {
+    "slug": "la_celestina",
+    "title": "La Celestina",
+    "author": "Fernando de Rojas",
+    "lang": "spa",
+    "size": 1736809
+  },
+  {
+    "slug": "la_regenta",
+    "title": "La Regenta",
+    "author": "Leopoldo Alas «Clarín»",
+    "lang": "spa",
+    "size": 1579125
+  },
+  {
+    "slug": "la_vida_es_sueno",
+    "title": "La vida es sueño",
+    "author": "Pedro Calderón de la Barca",
+    "lang": "spa",
+    "size": 223715
+  },
+  {
+    "slug": "leyendas",
+    "title": "Leyendas",
+    "author": "Gustavo Adolfo Bécquer",
+    "lang": "spa",
+    "size": 132936
+  },
+  {
+    "slug": "maria",
+    "title": "María",
+    "author": "Jorge Isaacs",
+    "lang": "spa",
+    "size": 5841599
+  },
+  {
+    "slug": "marianela",
+    "title": "Marianela",
+    "author": "Benito Pérez Galdós",
+    "lang": "spa",
+    "size": 287508
+  },
+  {
+    "slug": "martin_fierro",
+    "title": "Martín Fierro",
+    "author": "José Hernández",
+    "lang": "spa",
+    "size": 107626
+  },
+  {
+    "slug": "moby_dick",
+    "title": "Moby Dick",
+    "author": "Herman Melville",
+    "lang": "eng",
+    "size": 1165515
+  },
+  {
+    "slug": "novelas_ejemplares",
+    "title": "Novelas ejemplares",
+    "author": "Miguel de Cervantes",
+    "lang": "spa",
+    "size": 985582
+  },
+  {
+    "slug": "pepita_jimenez",
+    "title": "Pepita Jiménez",
+    "author": "Juan Valera",
+    "lang": "spa",
+    "size": 211953
+  },
+  {
+    "slug": "pride_and_prejudice",
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "lang": "eng",
+    "size": 1409050
+  },
+  {
+    "slug": "sherlock_holmes",
+    "title": "The Adventures of Sherlock Holmes",
+    "author": "Arthur Conan Doyle",
+    "lang": "eng",
+    "size": 742058
+  },
+  {
+    "slug": "the_great_gatsby",
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "lang": "eng",
+    "size": 442435
+  },
+  {
+    "slug": "the_time_machine",
+    "title": "The Time Machine",
+    "author": "H. G. Wells",
+    "lang": "eng",
+    "size": 535522
+  },
+  {
+    "slug": "the_war_of_the_worlds",
+    "title": "The War of the Worlds",
+    "author": "H. G. Wells",
+    "lang": "eng",
+    "size": 800641
+  },
+  {
+    "slug": "tom_sawyer",
+    "title": "Adventures of Tom Sawyer",
+    "author": "Mark Twain",
+    "lang": "eng",
+    "size": 697382
+  },
+  {
+    "slug": "treasure_island",
+    "title": "Treasure Island",
+    "author": "Robert Louis Stevenson",
+    "lang": "eng",
+    "size": 720592
+  },
+  {
+    "slug": "wuthering_heights",
+    "title": "Wuthering Heights",
+    "author": "Emily Brontë",
+    "lang": "eng",
+    "size": 820455
+  }
+]

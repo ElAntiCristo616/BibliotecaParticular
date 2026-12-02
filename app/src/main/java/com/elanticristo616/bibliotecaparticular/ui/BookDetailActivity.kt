@@ -117,19 +117,20 @@ class BookDetailActivity : AppCompatActivity() {
             Toast.makeText(this, "Sin conexión", Toast.LENGTH_SHORT).show()
             return
         }
+        val logFile = File(filesDir, "ultimo_error_descarga.txt")
         bar.visibility = View.VISIBLE
         label.visibility = View.VISIBLE
         label.text = "Descargando… 0%"
         Thread {
             val dest = File(File(cacheDir, "temp"), DownloadNames.safeFileName(key, format))
-            val ok = ApiClient.downloadBook(url, format, dest, title, author) { p ->
+            val result = ApiClient.downloadBookDetailed(url, format, dest, title, author, logFile) { p ->
                 runOnUiThread { bar.progress = p; label.text = "Descargando… $p%" }
             }
             runOnUiThread {
                 bar.visibility = View.GONE
                 label.visibility = View.GONE
-                if (!ok) {
-                    Toast.makeText(this, "No se pudo descargar. Inténtalo de nuevo.", Toast.LENGTH_LONG).show()
+                if (!result.ok) {
+                    Toast.makeText(this, result.mensaje, Toast.LENGTH_LONG).show()
                     return@runOnUiThread
                 }
                 if (format == "epub") openEpub(dest.absolutePath) else openPdf(dest.absolutePath)
@@ -142,19 +143,20 @@ class BookDetailActivity : AppCompatActivity() {
             Toast.makeText(this, "Sin conexión", Toast.LENGTH_SHORT).show()
             return
         }
+        val logFile = File(filesDir, "ultimo_error_descarga.txt")
         bar.visibility = View.VISIBLE
         label.visibility = View.VISIBLE
         label.text = "Descargando… 0%"
         Thread {
             val dest = File(File(filesDir, "books"), DownloadNames.safeFileName(key, format))
-            val ok = ApiClient.downloadBook(url, format, dest, title, author) { p ->
+            val result = ApiClient.downloadBookDetailed(url, format, dest, title, author, logFile) { p ->
                 runOnUiThread { bar.progress = p; label.text = "Descargando… $p%" }
             }
             runOnUiThread {
                 bar.visibility = View.GONE
                 label.visibility = View.GONE
-                if (!ok) {
-                    Toast.makeText(this, "No se pudo descargar. Inténtalo de nuevo.", Toast.LENGTH_LONG).show()
+                if (!result.ok) {
+                    Toast.makeText(this, result.mensaje, Toast.LENGTH_LONG).show()
                     return@runOnUiThread
                 }
                 store.addOrUpdate(

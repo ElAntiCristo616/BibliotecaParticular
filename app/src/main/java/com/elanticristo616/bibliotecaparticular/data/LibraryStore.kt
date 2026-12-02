@@ -15,7 +15,9 @@ data class DownloadedBook(
     val epubScrollY: Int = 0,
     val epubTotalChapters: Int = 0,
     val pdfPage: Int = 0,
-    val pdfTotalPages: Int = 0
+    val pdfTotalPages: Int = 0,
+    /** True si el libro viene dentro de la app (pack sin internet). */
+    val bundled: Boolean = false
 ) {
     /** Progreso 0..100 según el formato. */
     fun progressPercent(): Int = when (format) {
@@ -46,7 +48,8 @@ class LibraryStore(private val file: File) {
             coverUrl = o.optString("coverUrl").ifBlank { null },
             epubChapter = o.optInt("epubChapter"), epubScrollY = o.optInt("epubScrollY"),
             epubTotalChapters = o.optInt("epubTotalChapters"),
-            pdfPage = o.optInt("pdfPage"), pdfTotalPages = o.optInt("pdfTotalPages")
+            pdfPage = o.optInt("pdfPage"), pdfTotalPages = o.optInt("pdfTotalPages"),
+            bundled = o.optBoolean("bundled", false)
         )
     }
 
@@ -60,6 +63,7 @@ class LibraryStore(private val file: File) {
                 put("epubChapter", it.epubChapter); put("epubScrollY", it.epubScrollY)
                 put("epubTotalChapters", it.epubTotalChapters)
                 put("pdfPage", it.pdfPage); put("pdfTotalPages", it.pdfTotalPages)
+                put("bundled", it.bundled)
             })
         }
         file.parentFile?.mkdirs()

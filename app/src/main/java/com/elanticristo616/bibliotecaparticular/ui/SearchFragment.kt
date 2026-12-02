@@ -12,8 +12,8 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.elanticristo616.bibliotecaparticular.R
-import com.elanticristo616.bibliotecaparticular.data.ApiClient
 import com.elanticristo616.bibliotecaparticular.data.Book
+import com.elanticristo616.bibliotecaparticular.data.BookSources
 
 class SearchFragment : Fragment() {
     private lateinit var adapter: BookAdapter
@@ -32,11 +32,8 @@ class SearchFragment : Fragment() {
             status.text = "Buscando…"
             Thread {
                 try {
-                    val results = mutableListOf<Book>()
-                    results += ApiClient.searchGutendex(q)
-                    results += ApiClient.searchGutendexEs(q)
-                    results += ApiClient.searchOpenLibrary(q)
-                    val unique = results.distinctBy { it.key }
+                    // Búsqueda unificada en todas las fuentes, con deduplicado.
+                    val unique = BookSources.searchAll(q)
                     activity?.runOnUiThread {
                         if (unique.isEmpty()) status.text = "Sin conexión o sin resultados para «$q»."
                         else { status.text = "${unique.size} resultados"; adapter.update(unique) }

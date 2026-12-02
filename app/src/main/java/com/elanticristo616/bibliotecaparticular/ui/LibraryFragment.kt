@@ -39,9 +39,15 @@ class LibraryFragment : Fragment() {
             row.findViewById<TextView>(R.id.dlTitle).text = b.title
             row.findViewById<TextView>(R.id.dlAuthor).text =
                 "${b.author} · ${b.format.uppercase()} · ${b.progressPercent()}%"
+            row.findViewById<TextView>(R.id.dlBundled).visibility =
+                if (b.bundled) View.VISIBLE else View.GONE
             row.findViewById<ProgressBar>(R.id.dlProgress).progress = b.progressPercent()
             row.findViewById<Button>(R.id.btnContinue).setOnClickListener { openReader(b) }
-            row.findViewById<Button>(R.id.btnDelete).setOnClickListener {
+            // Los libros del pack vienen dentro de la app: no se borran.
+            val btnDelete = row.findViewById<Button>(R.id.btnDelete)
+            if (b.bundled) {
+                btnDelete.visibility = View.GONE
+            } else btnDelete.setOnClickListener {
                 AlertDialog.Builder(requireContext())
                     .setTitle("Borrar descarga")
                     .setMessage("¿Borrar «${b.title}» de Mis libros?")
