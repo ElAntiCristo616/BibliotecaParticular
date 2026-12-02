@@ -25,7 +25,11 @@ jobs:
           packages: platform-tools
       - name: Install SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
+          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37.0" "build-tools;36.0.0" "build-tools;37.0.0" "ndk;27.3.13750724"
+          # API 37 se publica como paquete menor "platforms;android-37.0"
+          # y AGP busca la plataforma como "android-37": enlazarla
+          # (flutter/flutter#192478).
+          ln -s android-37.0 "$ANDROID_SDK_ROOT/platforms/android-37"
           NDK="$ANDROID_SDK_ROOT/ndk/27.3.13750724"
           echo "ANDROID_NDK_HOME=$NDK" >> $GITHUB_ENV
           echo "ANDROID_NDK=$NDK" >> $GITHUB_ENV
@@ -108,7 +112,11 @@ jobs:
           packages: platform-tools
       - name: Install SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
+          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37.0" "build-tools;36.0.0" "build-tools;37.0.0" "ndk;27.3.13750724"
+          # API 37 se publica como paquete menor "platforms;android-37.0"
+          # y AGP busca la plataforma como "android-37": enlazarla
+          # (flutter/flutter#192478).
+          ln -s android-37.0 "$ANDROID_SDK_ROOT/platforms/android-37"
           NDK="$ANDROID_SDK_ROOT/ndk/27.3.13750724"
           echo "ANDROID_NDK_HOME=$NDK" >> $GITHUB_ENV
           echo "ANDROID_NDK=$NDK" >> $GITHUB_ENV
