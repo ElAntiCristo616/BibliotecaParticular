@@ -24,6 +24,7 @@ class BookDetailActivity : AppCompatActivity() {
     private lateinit var title: String
     private lateinit var author: String
     private var coverUrl: String? = null
+    private var iaId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,7 +40,7 @@ class BookDetailActivity : AppCompatActivity() {
         val pdfUrl = intent.getStringExtra("book_pdf")
         val olUrl = intent.getStringExtra("book_ol_url")
         val free = intent.getBooleanExtra("book_free", false)
-        val iaId = intent.getStringExtra("book_ia")
+        iaId = intent.getStringExtra("book_ia")
 
         findViewById<TextView>(R.id.detailTitle).text = title
         findViewById<TextView>(R.id.detailAuthor).text =
