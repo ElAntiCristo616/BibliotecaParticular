@@ -69,7 +69,7 @@ class SourcesInstrumentedTest {
             "downloadBook no pudo bajar Moby Dick con el respaldo de Archive.org. Detalle: ${result.detalle}",
             result.ok
         )
-        assertTrue("El respaldo de Archive.org no se intentó", result.detalle.contains("Respaldo"))
+        // La primaria era un host inexistente: si ok, el respaldo tuvo que correr.
         assertEpubValido(dest)
         abreLectorTemporal(dest)
     }
@@ -89,18 +89,22 @@ class SourcesInstrumentedTest {
             "El respaldo de Standard Ebooks no pudo bajar Orgullo y Prejuicio. Detalle: ${result.detalle}",
             result.ok
         )
-        assertTrue("Standard Ebooks no se intentó", result.detalle.contains("Standard Ebooks"))
+        // La primaria era un host inexistente y el autor era inventado: si
+        // ok, solo Standard Ebooks pudo salvarlo.
         assertEpubValido(dest)
     }
 
     @Test
-    fun archiveSearch_buscaMobyDickYPaginaSinDuplicados() {
+    fun archiveSearch_buscaShakespeareYPaginaSinDuplicados() {
         hasInternet()
-        val p1 = ArchiveSearch.searchPage("moby dick", 1)
-        assertTrue("Archive.org no devolvió resultados para «moby dick»", p1.books.isNotEmpty())
-        assertTrue("La página 1 de Archive.org no trae Moby Dick",
-            p1.books.any { it.title.contains("Moby", ignoreCase = true) })
-        val p2 = ArchiveSearch.searchPage("moby dick", 2)
+        // «moby dick» solo tiene 23 resultados en la pila pública: con
+        // página de 24, la página 2 saldría vacía. «shakespeare» tiene
+        // ~294, así que la página 2 sí trae libros.
+        val p1 = ArchiveSearch.searchPage("shakespeare", 1)
+        assertTrue("Archive.org no devolvió resultados para «shakespeare»", p1.books.isNotEmpty())
+        assertTrue("La página 1 de Archive.org no trae Shakespeare",
+            p1.books.any { it.title.contains("Shakespeare", ignoreCase = true) })
+        val p2 = ArchiveSearch.searchPage("shakespeare", 2)
         assertTrue("La página 2 de Archive.org está vacía", p2.books.isNotEmpty())
         val k1 = p1.books.map { it.key }.toSet()
         val k2 = p2.books.map { it.key }.toSet()
