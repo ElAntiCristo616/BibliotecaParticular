@@ -162,12 +162,16 @@ object ArchiveSearch {
     /** Búsqueda por título o autor en la pila pública (primera página). */
     fun search(query: String): List<Book> = searchPage(query, 1).books
 
-    /** Una página (page empieza en 1, rows = tamaño de página). */
+    /** Una página (page empieza en 1, rows = tamaño de página). Orden
+     *  estable por identificador: sin sort, advancedsearch devuelve las
+     *  páginas en un orden que se repite entre páginas (verificado: 2
+     *  repetidos entre la 1 y la 2 con «shakespeare»). */
     fun searchPage(query: String, page: Int, limit: Int = ApiClient.PAGE_SIZE): PageResult {
         val q = "(title:(${escape(query)}) OR creator:(${escape(query)}))" +
             " AND mediatype:texts AND collection:(opensource)"
         val url = "$BASE?q=${URLEncoder.encode(q, "UTF-8")}" +
-            "&fl[]=identifier&fl[]=title&fl[]=creator&rows=$limit&page=$page&output=json"
+            "&fl[]=identifier&fl[]=title&fl[]=creator&rows=$limit&page=$page&output=json" +
+            "&sort%5B%5D=identifier+asc"
         val json = ApiClient.getText(url) ?: return PageResult(emptyList(), 0, false)
         val base = parseSearchWithTotal(json)
         return base.copy(hasMore = page * limit < base.total)

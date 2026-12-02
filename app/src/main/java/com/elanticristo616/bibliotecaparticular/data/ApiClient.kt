@@ -90,11 +90,13 @@ object ApiClient {
     }
 
     /** Feed «En español»: Archive.org, colección opensource en español,
-     *  sin ordenar por descargas (ese orden lo dominan textos no-libro). */
+     *  sin ordenar por descargas (ese orden lo dominan textos no-libro).
+     *  Orden estable por identificador: sin sort, las páginas se repiten. */
     fun feedSpanishPage(page: Int, limit: Int = PAGE_SIZE): PageResult {
         val q = "mediatype:texts AND collection:(opensource) AND language:(spa)"
         val url = "https://archive.org/advancedsearch.php?q=${URLEncoder.encode(q, "UTF-8")}" +
-            "&fl[]=identifier&fl[]=title&fl[]=creator&rows=$limit&page=$page&output=json"
+            "&fl[]=identifier&fl[]=title&fl[]=creator&rows=$limit&page=$page&output=json" +
+            "&sort%5B%5D=identifier+asc"
         val json = getText(url) ?: return PageResult(emptyList(), 0, false)
         val base = ArchiveSearch.parseSearchWithTotal(json)
         return base.copy(hasMore = page * limit < base.total)
