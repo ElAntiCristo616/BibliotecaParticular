@@ -38,8 +38,8 @@ class SettingsFragment : Fragment() {
             requireContext().packageManager
                 .getPackageInfo(requireContext().packageName, 0).versionName
         } catch (_: Exception) { null }
-        about.text = if (version.isNullOrBlank()) "Biblioteca Particular"
-            else "Biblioteca Particular\nVersión $version"
+        about.text = if (version.isNullOrBlank()) "Libreria Novna"
+            else "Libreria Novna\nVersión $version"
 
         return v
     }

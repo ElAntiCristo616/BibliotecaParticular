@@ -73,12 +73,12 @@ android {
         unitTests {
             includeAndroidResources = true
             returnDefaultValues = true
-            // Biblioteca Particular: dos tests de Librera no pueden correr
+            // Libreria Novna: dos tests de Librera no pueden correr
             // en la JVM y fallan igual en el codigo original: TestPage trae
             // una cadena esperada que el regex jamas produce, y TestSync
             // carga MyPath, cuyo inicializador estatico llama a
             // Environment.getExternalStorageDirectory() (API de Android).
-            // Se excluyen; los tests de Biblioteca Particular si corren.
+            // Se excluyen; los tests de Libreria Novna si corren.
             all {
                 exclude '**/TestPage.class', '**/TestSync.class'
             }
@@ -148,7 +148,7 @@ android {
             versionNameSuffix = '-fdroid'
         }
         /**
-         * Biblioteca Particular: la app de libros en español, con el lector de
+         * Libreria Novna: la app de libros en español, con el lector de
          * Librera dentro. Igual que fdroid (sin servicios de Google, sin
          * anuncios, con MuPDF), pero con su propio nombre, icono y paquete.
          * El taskName no contiene "Fdroid", así que el versionCode sale de
@@ -159,7 +159,7 @@ android {
             dimension = "version"
             applicationId = "com.elanticristo616.bibliotecaparticular"
             manifestPlaceholders = [
-                    appName      : "Biblioteca Particular",
+                    appName      : "Libreria Novna",
                     appIcon      : "@drawable/ic_book",
                     appRoundIcon : "@drawable/ic_book",
                     appWebClientId: "",
@@ -342,7 +342,7 @@ android {
             java.srcDirs += 'src/noGms/java'
             assets.srcDirs = ['src/fdroid/assets', 'src/fdroid/assets/']
         }
-        // Biblioteca Particular: igual que fdroid (sin servicios de Google),
+        // Libreria Novna: igual que fdroid (sin servicios de Google),
         // con el manifiesto y los recursos de fdroid (servicio DjVu, etc.).
         biblioteca {
             java.srcDirs += 'src/noGms/java'
@@ -482,13 +482,16 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
     testImplementation(libs.kxml2)
-    // Biblioteca Particular: org.json real en el classpath de tests, para
+    // Libreria Novna: org.json real en el classpath de tests, para
     // que JSONObject/JSONArray funcionen en la JVM (el android.jar de los
     // unit tests es un stub y con returnDefaultValues=true todo devuelve
     // null). Igual que en la v1.0.4.
     testImplementation('org.json:json:20240303')
     androidTestImplementation(libs.runner)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
+    // Libreria Novna: DrawerLayout del menú lateral de géneros.
+    implementation("androidx.drawerlayout:drawerlayout:1.2.0")
 
 }
 

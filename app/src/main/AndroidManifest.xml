@@ -367,7 +367,7 @@
 
         </activity>
 
-        <!-- Biblioteca Particular: la tienda (Inicio, Buscar, Mis libros,
+        <!-- Libreria Novna: la tienda (Inicio, Buscar, Mis libros,
              Ajustes) es el lanzador; la biblioteca de Librera se abre
              desde ella. -->
         <activity

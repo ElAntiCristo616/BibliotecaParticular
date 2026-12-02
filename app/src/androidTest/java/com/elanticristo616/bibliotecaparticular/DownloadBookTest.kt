@@ -12,12 +12,14 @@ import java.io.File
 import java.io.FileInputStream
 
 /**
- * Descarga REAL de Moby Dick con downloadBookDetailed (URL de Gutenberg +
- * respaldo de Archive.org) y apertura del lector de Librera por
- * OpenerActivity (ACTION_VIEW). Si el emulador no tiene internet el test se
- * SALTA (Assume) y hay que reportarlo como no corrido, nunca como éxito.
- * Que el lector (VerticalViewActivity) quede en primer plano es la señal
- * de que el ePub se abrió (ver ReaderLaunchHelper).
+ * Descarga REAL de Moby Dick con downloadBookDetailed (primaria de
+ * Archive.org con su identificador conocido + apertura del lector de
+ * Librera por OpenerActivity (ACTION_VIEW). Verificado en vivo: el id
+ * mobydickorwhitew0000herm_z0g0 tiene .epub real de 9 MB. Si el emulador
+ * no tiene internet el test se SALTA (Assume) y hay que reportarlo como
+ * no corrido, nunca como éxito. Que el lector (VerticalViewActivity)
+ * quede en primer plano es la señal de que el ePub se abrió
+ * (ver ReaderLaunchHelper).
  */
 @RunWith(AndroidJUnit4::class)
 class DownloadBookTest {
@@ -31,11 +33,12 @@ class DownloadBookTest {
         )
         val dest = File(File(ctx.cacheDir, "temp_test"), "moby.epub")
         val result = ApiClient.downloadBookDetailed(
-            "https://www.gutenberg.org/ebooks/2701.epub.images",
-            "epub", dest, "Moby Dick", "Melville, Herman", null
+            "https://archive.org/download/mobydickorwhitew0000herm_z0g0/mobydickorwhitew0000herm_z0g0.epub",
+            "epub", dest, "Moby Dick", "Melville, Herman", null,
+            "mobydickorwhitew0000herm_z0g0"
         ) {}
         assertTrue(
-            "downloadBook no pudo bajar Moby Dick ni por Gutenberg ni por Archive.org. Detalle: ${result.detalle}",
+            "downloadBook no pudo bajar Moby Dick ni por Archive.org ni por sus respaldos. Detalle: ${result.detalle}",
             result.ok
         )
         assertTrue("El archivo descargado no existe", dest.exists())

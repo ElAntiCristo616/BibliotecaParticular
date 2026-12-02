@@ -77,7 +77,7 @@ public class LibreraApp extends Application {
 //        }
         super.onCreate();
 
-        // Biblioteca Particular: reporte de cierres y pack sin internet, antes
+        // Libreria Novna: reporte de cierres y pack sin internet, antes
         // que cualquier activity (igual que hacía su Application propia).
         try {
             String version = "desconocida";

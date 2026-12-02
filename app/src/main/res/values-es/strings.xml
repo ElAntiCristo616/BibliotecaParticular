@@ -252,7 +252,7 @@
    <string name="storage">Almacenamiento</string>
    <string name="add_all_books_with_permission">Permite que la aplicación examine tu carpeta de Descargas para añadir libros automáticamente a tu biblioteca, por favor.</string>
    <string name="allow_access_to_see_files">Permite el acceso a todos los archivos para ver los libros de esta carpeta. Sin él solo se muestran sus carpetas.</string>
-   <string name="save_settings_in_librera_folder">Guardar la configuración y el progreso de lectura en la carpeta Biblioteca Particular.</string>
+   <string name="save_settings_in_librera_folder">Guardar la configuración y el progreso de lectura en la carpeta Libreria Novna.</string>
    <string name="regrant_folder_title">Permitir de nuevo el acceso a la carpeta</string>
    <string name="regrant_folder_msg">La aplicación ya no puede leer %1$s: Android retira el acceso a las carpetas al reinstalar la aplicación. Vuelve a elegir la carpeta en la siguiente pantalla.</string>
    <string name="remind_msg">Por favor tómese un respiro y descanse sus ojos.</string>
@@ -727,8 +727,8 @@
    <string name="single_tap">Un solo toque</string>
    <string name="long_tap">Toque largo</string>
    <string name="select_mode">Seleccionar modo</string>
-   <string name="msg_migration">Transfiera el directorio [Biblioteca Particular] a otro dispositivo para migrar sus datos.</string>
-   <string name="msg_sync">Sincronizar la carpeta [Biblioteca Particular] con otros dispositivos a través de Google Drive o aplicaciones de terceros.</string>
+   <string name="msg_migration">Transfiera el directorio [Libreria Novna] a otro dispositivo para migrar sus datos.</string>
+   <string name="msg_sync">Sincronizar la carpeta [Libreria Novna] con otros dispositivos a través de Google Drive o aplicaciones de terceros.</string>
    <string name="display_alert_if_cropping_is_on">Mostrar alerta si el recorte está activado</string>
    <string name="scan_for_new_books_at_launch">Escanear en busca de libros nuevos en el lanzamiento</string>
    <string name="show_contrast_and_brightness_button">Mostrar el botón de contraste y brillo</string>

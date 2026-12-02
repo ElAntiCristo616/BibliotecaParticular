@@ -119,17 +119,24 @@ object Wikisource {
 }
 
 /** Búsqueda unificada con deduplicado por título+autor (sin tildes ni
- *  mayúsculas). Prioridad: primero las fuentes que ya tenía la app. */
+ *  mayúsculas). */
 object BookSources {
-    fun searchAll(query: String): List<Book> {
-        val results = mutableListOf<Book>()
-        results += ApiClient.searchGutendex(query)
-        results += ApiClient.searchGutendexEs(query)
-        results += ApiClient.searchOpenLibrary(query)
-        try { results += StandardEbooks.search(query) } catch (_: Exception) { /* seguir */ }
-        try { results += Wikisource.search(query) } catch (_: Exception) { /* seguir */ }
-        return dedupe(results)
+    /** Búsqueda unificada y PAGINADA (page empieza en 1): Open Library +
+     *  Archive.org, con deduplicado por título+autor. Standard Ebooks y
+     *  Wikisource solo aportan en la página 1 (son fuentes pequeñas). */
+    fun searchAllPage(query: String, page: Int): PageResult {
+        val ol = ApiClient.searchOpenLibraryPage(query, page)
+        val ia = ArchiveSearch.searchPage(query, page)
+        var books = dedupe(ol.books + ia.books)
+        if (page == 1) {
+            try { books = dedupe(books + StandardEbooks.search(query)) } catch (_: Exception) { /* seguir */ }
+            try { books = dedupe(books + Wikisource.search(query)) } catch (_: Exception) { /* seguir */ }
+        }
+        return PageResult(books, ol.total + ia.total, ol.hasMore || ia.hasMore)
     }
+
+    /** Búsqueda unificada, primera página. */
+    fun searchAll(query: String): List<Book> = searchAllPage(query, 1).books
 
     fun dedupe(books: List<Book>): List<Book> {
         val seen = HashSet<String>()
@@ -142,5 +149,71 @@ object BookSources {
         val n = Normalizer.normalize(s, Normalizer.Form.NFD)
             .replace(Regex("\\p{Mn}"), "")
         return n.lowercase().filter { it.isLetterOrDigit() }
+    }
+}
+
+/** Búsqueda directa en Internet Archive (la pila de dominio público):
+ *  advancedsearch.php, sin llave. Solo colección opensource (dominio
+ *  público) y mediatype texts. El identificador de cada resultado es el
+ *  camino a la descarga (metadata de Archive.org + bytes mágicos). */
+object ArchiveSearch {
+    const val BASE = "https://archive.org/advancedsearch.php"
+
+    /** Búsqueda por título o autor en la pila pública (primera página). */
+    fun search(query: String): List<Book> = searchPage(query, 1).books
+
+    /** Una página (page empieza en 1, rows = tamaño de página). */
+    fun searchPage(query: String, page: Int, limit: Int = ApiClient.PAGE_SIZE): PageResult {
+        val q = "(title:(${escape(query)}) OR creator:(${escape(query)}))" +
+            " AND mediatype:texts AND collection:(opensource)"
+        val url = "$BASE?q=${URLEncoder.encode(q, "UTF-8")}" +
+            "&fl[]=identifier&fl[]=title&fl[]=creator&rows=$limit&page=$page&output=json"
+        val json = ApiClient.getText(url) ?: return PageResult(emptyList(), 0, false)
+        val base = parseSearchWithTotal(json)
+        return base.copy(hasMore = page * limit < base.total)
+    }
+
+    /** Quita paréntesis y comillas de la consulta para advancedsearch. */
+    internal fun escape(s: String): String =
+        s.replace("(", " ").replace(")", " ").replace("\"", " ")
+
+    /** Visible para tests. */
+    fun parseSearch(json: String): List<Book> = parseSearchWithTotal(json).books
+
+    /** Visible para tests. */
+    fun parseSearchWithTotal(json: String): PageResult {
+        return try {
+            val root = JSONObject(json)
+            val resp = root.optJSONObject("response") ?: return PageResult(emptyList(), 0)
+            val total = resp.optInt("numFound", 0)
+            val arr = resp.optJSONArray("docs") ?: return PageResult(emptyList(), total)
+            val books = (0 until arr.length()).mapNotNull { parseDoc(arr.optJSONObject(it)) }
+            PageResult(books, total)
+        } catch (_: Exception) {
+            PageResult(emptyList(), 0)
+        }
+    }
+
+    /** Un documento de advancedsearch → Book. La portada queda en null:
+     *  CoverLoader la busca en Open Library por título+autor. El ePub y
+     *  el PDF se arman con el identificador (el nombre real del archivo
+     *  se confirma en la metadata al descargar). */
+    internal fun parseDoc(o: JSONObject?): Book? {
+        if (o == null) return null
+        val id = o.optString("identifier", "")
+        if (id.isBlank()) return null
+        val title = o.optString("title", "Sin título").ifBlank { "Sin título" }
+        val author = when (val c = o.opt("creator")) {
+            is org.json.JSONArray -> if (c.length() > 0) c.optString(0, "") else ""
+            is String -> c
+            else -> ""
+        }
+        return Book(
+            key = "ia-$id", source = "archive", title = title, author = author,
+            summary = "", coverUrl = null,
+            epubUrl = "https://archive.org/download/$id/$id.epub",
+            pdfUrl = "https://archive.org/download/$id/$id.pdf",
+            openLibraryUrl = null, hasFreeFullText = true, iaId = id
+        )
     }
 }

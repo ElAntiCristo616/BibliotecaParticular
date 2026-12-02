@@ -15,10 +15,9 @@ object CoverLoader {
 
     /** Carga una portada con caché en disco. Timeouts largos (20 s/30 s),
      *  1 reintento con espera de ~1.5 s y comprobación de que la respuesta
-     *  sea una imagen antes de decodificar. Si la URL primaria falla y se
-     *  pasan título/autor, intenta la portada de Open Library por
-     *  título+autor. onLoaded se llama en el hilo principal: true si se
-     *  puso el bitmap, false si no. */
+     *  sea una imagen antes de decodificar. Primero la primaria; si falla
+     *  o no hay, la portada de Open Library por título+autor. onLoaded se
+     *  llama en el hilo principal: true si se puso el bitmap, false si no. */
     fun load(
         cacheDir: File,
         url: String?,
@@ -39,12 +38,7 @@ object CoverLoader {
                 var bmp: Bitmap? = null
                 if (!url.isNullOrBlank()) bmp = tryDownload(cacheDir, url)
                 if (bmp == null && !title.isNullOrBlank()) {
-                    val fallback = try {
-                        ApiClient.findOpenLibraryCover(title, author ?: "")
-                    } catch (_: Exception) { null }
-                    if (!fallback.isNullOrBlank() && fallback != url) {
-                        bmp = tryDownload(cacheDir, fallback)
-                    }
+                    bmp = tryOpenLibraryCover(cacheDir, title, author, url)
                 }
                 val result = bmp
                 main.post {
@@ -55,6 +49,18 @@ object CoverLoader {
                 main.post { onLoaded?.invoke(false) }
             }
         }.start()
+    }
+
+    /** Portada de Open Library por título+autor, descargada (con caché).
+     *  Null si no la hay o no baja. */
+    private fun tryOpenLibraryCover(
+        cacheDir: File, title: String, author: String?, primaryUrl: String?
+    ): Bitmap? {
+        val fallback = try {
+            ApiClient.findOpenLibraryCover(title, author ?: "")
+        } catch (_: Exception) { null }
+        if (fallback.isNullOrBlank() || fallback == primaryUrl) return null
+        return tryDownload(cacheDir, fallback)
     }
 
     /** Un intento con caché + 1 reintento de red. Null si no se pudo. */

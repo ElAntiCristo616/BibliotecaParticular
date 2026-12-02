@@ -59,4 +59,15 @@ class BookAdapter(
         books = newBooks
         notifyDataSetChanged()
     }
+
+    /** «Cargar más»: agrega al final sin perder lo anterior. */
+    fun append(more: List<Book>) {
+        if (more.isEmpty()) return
+        val start = books.size
+        books = books + more
+        notifyItemRangeInserted(start, more.size)
+    }
+
+    /** Foto de la lista actual (para tests y deduplicado). */
+    fun snapshot(): List<Book> = books
 }

@@ -45,7 +45,7 @@ class CrashReporterTest {
     fun formatReportIncluyeNombreYError() {
         val t = RuntimeException("fallo de prueba")
         val reporte = CrashReporter.formatReport("main", t)
-        assertTrue(reporte.contains("Biblioteca Particular"))
+        assertTrue(reporte.contains("Libreria Novna"))
         assertTrue(reporte.contains("Hilo: main"))
         assertTrue(reporte.contains("fallo de prueba"))
         assertTrue(reporte.contains("RuntimeException"))

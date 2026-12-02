@@ -5,8 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DownloadNamesTest {
-    @Test fun gutenbergKey_becomesEpubFile() {
-        assertEquals("gutenberg_2000.epub", DownloadNames.safeFileName("gutenberg-2000", "epub"))
+    @Test fun olKey_becomesEpubFile() {
+        assertEquals("ol_2000.epub", DownloadNames.safeFileName("ol-2000", "epub"))
     }
 
     @Test fun openLibraryKey_becomesPdfFile() {

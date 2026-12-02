@@ -5,6 +5,7 @@ import com.elanticristo616.bibliotecaparticular.data.FileMagic
 import com.elanticristo616.bibliotecaparticular.data.OpenLibraryParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,39 +62,54 @@ class ApiClientFallbackTest {
         assertNull(OpenLibraryParser.parseFirstCover("no es json"))
     }
 
-    private val detalleOk = """
-        {"id":1342,"title":"Pride and Prejudice",
-        "authors":[{"name":"Austen, Jane"}],"summaries":[],
-        "formats":{"application/epub+zip":"https://www.gutenberg.org/ebooks/1342.epub.images"}}
-    """.trimIndent()
-
-    private val idsOk = """
-        {"count":1,"results":[{"id":1342,"title":"Pride and Prejudice",
-        "authors":[{"name":"Austen, Jane"}],"summaries":[],
-        "formats":{"application/epub+zip":"https://www.gutenberg.org/ebooks/1342.epub.images"}}]}
-    """.trimIndent()
-
-    @Test fun bookById_conDetalleOk_usaElDetalle() {
-        val b = ApiClient.bookById(1342) { url ->
-            if (url.endsWith("/1342")) detalleOk else null
-        }
-        assertEquals("gutenberg-1342", b?.key)
-        assertEquals("Pride and Prejudice", b?.title)
+    @Test fun tryStandardEbooksFallback_sinResultados_devuelveNull() {
+        val log = StringBuilder()
+        val dest = java.io.File.createTempFile("se-vacio", ".epub")
+        val intento = ApiClient.tryStandardEbooksFallback(
+            "Libro que no existe", "epub", dest, {}, log
+        ) { emptyList() }
+        assertNull(intento)
+        assertTrue(log.contains("Standard Ebooks"))
     }
 
-    @Test fun bookById_detalleVacio_usaRespaldoIds() {
-        var llamadas = 0
-        val b = ApiClient.bookById(1342) { url ->
-            llamadas++
-            // El detalle viene vacío (o no es JSON) y el respaldo ?ids sí trae el libro.
-            if (url.contains("?ids=")) idsOk else ""
-        }
-        assertEquals("gutenberg-1342", b?.key)
-        assertEquals(2, llamadas)
+    @Test fun tryStandardEbooksFallback_pdfSeSalta() {
+        val log = StringBuilder()
+        val dest = java.io.File.createTempFile("se-pdf", ".pdf")
+        val intento = ApiClient.tryStandardEbooksFallback(
+            "Pride and Prejudice", "pdf", dest, {}, log
+        ) { listOf(seBook()) }
+        assertNull(intento)
     }
 
-    @Test fun bookById_losDosFallan_devuelveNull() {
-        val b = ApiClient.bookById(1342) { null }
-        assertNull(b)
+    @Test fun tryStandardEbooksFallback_urlFalsa_devuelveIntentoNoOk() {
+        val log = StringBuilder()
+        val dest = java.io.File.createTempFile("se-mala", ".epub")
+        val intento = ApiClient.tryStandardEbooksFallback(
+            "Pride and Prejudice", "epub", dest, {}, log
+        ) { listOf(seBook("http://127.0.0.1:1/no-existe.epub")) }
+        assertNotNull(intento)
+        assertFalse(intento!!.ok)
+        assertTrue(log.contains("Standard Ebooks"))
     }
+
+    @Test fun pickStandardEbooksResult_coincidenciaExactaPrimero() {
+        val results = listOf(
+            seBook("https://x/otro.epub", "Pride and Prejudice: A Novel"),
+            seBook("https://x/pp.epub", "Pride and Prejudice")
+        )
+        assertEquals("https://x/pp.epub", ApiClient.pickStandardEbooksResult(results, "Pride and Prejudice")?.epubUrl)
+    }
+
+    @Test fun pickStandardEbooksResult_sinCoincidencia_devuelveNull() {
+        val results = listOf(seBook("https://x/otro.epub", "Moby Dick"))
+        assertNull(ApiClient.pickStandardEbooksResult(results, "Pride and Prejudice"))
+        assertNull(ApiClient.pickStandardEbooksResult(emptyList(), "Pride and Prejudice"))
+    }
+
+    private fun seBook(url: String = "https://x/pp.epub", title: String = "Pride and Prejudice") =
+        com.elanticristo616.bibliotecaparticular.data.Book(
+            key = "se-jane-austen-pride-and-prejudice", source = "standardebooks",
+            title = title, author = "Jane Austen", summary = "", coverUrl = null,
+            epubUrl = url, pdfUrl = null, openLibraryUrl = null, hasFreeFullText = true
+        )
 }

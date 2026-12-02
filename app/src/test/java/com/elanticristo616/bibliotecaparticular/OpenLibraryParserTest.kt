@@ -41,6 +41,27 @@ class OpenLibraryParserTest {
         assertEquals("https://openlibrary.org/works/OL123W", b.openLibraryUrl)
     }
 
+    @Test fun parseSearchWithTotal_devuelveTotal() {
+        val r = OpenLibraryParser.parseSearchWithTotal(json)
+        assertEquals(2, r.total)
+        assertEquals(2, r.books.size)
+        assertEquals("Don Quijote de la Mancha", r.books[0].title)
+        val vacio = OpenLibraryParser.parseSearchWithTotal("no es json")
+        assertEquals(0, vacio.total)
+        assertTrue(vacio.books.isEmpty())
+    }
+
+    @Test fun prestamoConFulltext_noEsGratis() {
+        // has_fulltext=true pero ebook_access borrowable: es de préstamo,
+        // no se puede descargar, así que no debe prometer descarga.
+        val j = """{"docs":[{"key":"/works/OL1W","title":"Libro prestado",
+            "author_name":["Alguien"],"ebook_access":"borrowable","has_fulltext":true,
+            "ia":["prestado00xxx"]}]}"""
+        val b = OpenLibraryParser.parseSearch(j)[0]
+        assertFalse(b.hasFreeFullText)
+        assertNull(b.epubUrl)
+    }
+
     @Test fun htmlNoEsJson_devuelveVacioSinLanzar() {
         val html = "<html><body>Error 503</body></html>"
         assertTrue(OpenLibraryParser.parseSearch(html).isEmpty())

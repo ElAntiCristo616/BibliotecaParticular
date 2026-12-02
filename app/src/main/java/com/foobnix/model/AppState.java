@@ -140,7 +140,6 @@ public class AppState {
      * the phone come first.
      */
     private static final String[][] OPDS_CATALOGS = {
-            {"https://www.gutenberg.org/ebooks.opds/", "Project Gutenberg", "Free eBooks since 1971", ""},
             {"https://unglue.it/api/opds/", "Unglue.it", "Free Creative Commons eBooks", "en"},
             {"https://gallica.bnf.fr/opds", "Gallica", "Bibliothèque nationale de France", "fr"},
             {"https://www.ebooksgratuits.com/opds/", "Ebooks libres et gratuits", "Livres numériques gratuits", "fr"},
@@ -150,7 +149,6 @@ public class AppState {
 
     /** The catalogs the app had before, as they were kept: taken away from the list once. */
     private static final List<String> OPDS_OLD_DEFAULTS = Arrays.asList(
-            "https://m.gutenberg.org/ebooks.opds/,Project Gutenberg,Free ebooks since 1971,assets://opds/opds.png;",
             "https://bookserver.archive.org/catalog/,Internet Archive,Internet Archive,assets://opds/opds.png;",
             SamlibOPDS.ROOT_AWARDS + ",Top Books to Read, Complete award winners listing,assets://opds/rating.png;");
 

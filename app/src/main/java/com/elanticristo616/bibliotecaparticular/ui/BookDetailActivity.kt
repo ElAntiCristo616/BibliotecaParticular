@@ -39,6 +39,7 @@ class BookDetailActivity : AppCompatActivity() {
         val pdfUrl = intent.getStringExtra("book_pdf")
         val olUrl = intent.getStringExtra("book_ol_url")
         val free = intent.getBooleanExtra("book_free", false)
+        val iaId = intent.getStringExtra("book_ia")
 
         findViewById<TextView>(R.id.detailTitle).text = title
         findViewById<TextView>(R.id.detailAuthor).text =
@@ -123,7 +124,7 @@ class BookDetailActivity : AppCompatActivity() {
         label.text = "Descargando… 0%"
         Thread {
             val dest = File(File(cacheDir, "temp"), DownloadNames.safeFileName(key, format))
-            val result = ApiClient.downloadBookDetailed(url, format, dest, title, author, logFile) { p ->
+            val result = ApiClient.downloadBookDetailed(url, format, dest, title, author, logFile, iaId) { p ->
                 runOnUiThread { bar.progress = p; label.text = "Descargando… $p%" }
             }
             runOnUiThread {
@@ -149,7 +150,7 @@ class BookDetailActivity : AppCompatActivity() {
         label.text = "Descargando… 0%"
         Thread {
             val dest = File(File(filesDir, "books"), DownloadNames.safeFileName(key, format))
-            val result = ApiClient.downloadBookDetailed(url, format, dest, title, author, logFile) { p ->
+            val result = ApiClient.downloadBookDetailed(url, format, dest, title, author, logFile, iaId) { p ->
                 runOnUiThread { bar.progress = p; label.text = "Descargando… $p%" }
             }
             runOnUiThread {

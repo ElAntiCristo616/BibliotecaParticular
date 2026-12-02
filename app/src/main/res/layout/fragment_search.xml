@@ -14,4 +14,7 @@
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerResults"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:layout_marginTop="8dp" />
+    <Button android:id="@+id/btnLoadMore" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:text="Cargar más" android:backgroundTint="@color/accent"
+        android:textColor="#FFFFFF" android:visibility="gone" />
 </LinearLayout>

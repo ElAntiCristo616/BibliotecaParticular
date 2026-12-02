@@ -44,7 +44,7 @@ object CrashReporter {
         val sw = StringWriter()
         throwable.printStackTrace(PrintWriter(sw))
         return buildString {
-            append("Biblioteca Particular\n")
+            append("Libreria Novna\n")
             append("Versión: ").append(versionName).append("\n")
             append("Fecha: ")
                 .append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()))

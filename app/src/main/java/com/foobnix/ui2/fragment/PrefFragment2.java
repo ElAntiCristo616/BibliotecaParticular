@@ -3016,7 +3016,7 @@ public class PrefFragment2 extends UIFragment {
     private static final List<String> CURRENT_FLAVORS = Arrays.asList("librera", "pro", "fdroid", "biblioteca");
 
     /**
-     * Biblioteca Particular: en "Acerca de" no se muestra nada que señale a
+     * Libreria Novna: en "Acerca de" no se muestra nada que señale a
      * algo que no es de la app (sitio, beta, wiki, Telegram, valorar, PRO,
      * LibreraX, novedades, licencias, correo de soporte). La versión real sí
      * se muestra. Las licencias de terceros se conservan en el repositorio.

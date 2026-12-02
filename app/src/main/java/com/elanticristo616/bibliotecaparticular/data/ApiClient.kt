@@ -36,9 +36,12 @@ object FileMagic {
 }
 
 object ApiClient {
-    const val GUTENDEX_BASE = "https://gutendex.com/books/"
     const val OPENLIBRARY_BASE = "https://openlibrary.org/search.json"
-    const val USER_AGENT = "BibliotecaParticular/2.0.0"
+    const val USER_AGENT = "BibliotecaParticular/2.0.1"
+
+    /** Tamaño de página del feed y del buscador («Cargar más» agrega
+     *  otra página, nunca se cargan todos los resultados de golpe). */
+    const val PAGE_SIZE = 24
 
     /** URLs de respaldo en Internet Archive (verificadas en vivo). */
     fun archiveEpubUrl(iaId: String): String = "https://archive.org/download/$iaId/$iaId.epub"
@@ -63,54 +66,38 @@ object ApiClient {
         } catch (_: Exception) { null }
     }
 
-    fun searchGutendex(query: String): List<Book> {
-        val q = URLEncoder.encode(query, "UTF-8")
-        val json = getText("$GUTENDEX_BASE?search=$q") ?: return emptyList()
-        return GutendexParser.parseSearch(json)
+    /** Una página de Open Library search.json (page empieza en 1).
+     *  `query` es la q completa de OL (p. ej. «ebook_access:public» o
+     *  «subject:fantasy AND ebook_access:public»). Devuelve los libros
+     *  y el total, para saber si queda más por cargar. */
+    fun searchOpenLibraryPage(query: String, page: Int, limit: Int = PAGE_SIZE): PageResult {
+        val url = "$OPENLIBRARY_BASE?q=${URLEncoder.encode(query, "UTF-8")}" +
+            "&limit=$limit&page=$page&fields=key,title,author_name,cover_i,ia,ebook_access,has_fulltext"
+        val json = getText(url) ?: return PageResult(emptyList(), 0, false)
+        val base = OpenLibraryParser.parseSearchWithTotal(json)
+        return base.copy(hasMore = page * limit < base.total)
     }
 
-    /** Búsqueda en Gutendex solo en español. */
-    fun searchGutendexEs(query: String): List<Book> {
-        val q = URLEncoder.encode(query, "UTF-8")
-        val json = getText("$GUTENDEX_BASE?search=$q&languages=es") ?: return emptyList()
-        return GutendexParser.parseSearch(json)
+    /** Búsqueda en Open Library por título+autor: el Libro del día se
+     *  resuelve así (primero una copia pública, si la hay). */
+    fun bookByTitleAuthor(titulo: String, autor: String): Book? {
+        val t = URLEncoder.encode(titulo, "UTF-8")
+        val a = URLEncoder.encode(autor, "UTF-8")
+        val json = getText("$OPENLIBRARY_BASE?title=$t&author=$a&limit=10&fields=key,title,author_name,cover_i,ia,ebook_access,has_fulltext")
+            ?: return null
+        val books = OpenLibraryParser.parseSearch(json)
+        return books.firstOrNull { it.hasFreeFullText } ?: books.firstOrNull()
     }
 
-    fun popularGutendex(): List<Book> {
-        val json = getText(GUTENDEX_BASE) ?: return emptyList()
-        return GutendexParser.parseSearch(json)
-    }
-
-    /** Libros en español de Gutendex, ordenados por popularidad (por defecto). */
-    fun spanishGutendex(): List<Book> {
-        val json = getText("$GUTENDEX_BASE?languages=es") ?: return emptyList()
-        return GutendexParser.parseSearch(json)
-    }
-
-    fun bookById(id: Int): Book? = bookById(id, ::getText)
-
-    /** El detalle /books/<id> está fallando a veces (vacío o timeout): si no
-     *  da nada, se intenta ?ids=<id> y se toma el primer resultado. El
-     *  parámetro fetch existe para poder probar el respaldo sin red. */
-    internal fun bookById(id: Int, fetch: (String) -> String?): Book? {
-        fetch("$GUTENDEX_BASE$id")?.let { json ->
-            GutendexParser.parseSingle(json)?.let { return it }
-        }
-        fetch("$GUTENDEX_BASE?ids=$id")?.let { json ->
-            GutendexParser.parseSearch(json).firstOrNull()?.let { return it }
-        }
-        return null
-    }
-
-    fun classicsGutendex(): List<Book> {
-        val json = getText("$GUTENDEX_BASE?topic=classics") ?: return emptyList()
-        return GutendexParser.parseSearch(json)
-    }
-
-    fun searchOpenLibrary(query: String): List<Book> {
-        val q = URLEncoder.encode(query, "UTF-8")
-        val json = getText("$OPENLIBRARY_BASE?q=$q&limit=20") ?: return emptyList()
-        return OpenLibraryParser.parseSearch(json)
+    /** Feed «En español»: Archive.org, colección opensource en español,
+     *  sin ordenar por descargas (ese orden lo dominan textos no-libro). */
+    fun feedSpanishPage(page: Int, limit: Int = PAGE_SIZE): PageResult {
+        val q = "mediatype:texts AND collection:(opensource) AND language:(spa)"
+        val url = "https://archive.org/advancedsearch.php?q=${URLEncoder.encode(q, "UTF-8")}" +
+            "&fl[]=identifier&fl[]=title&fl[]=creator&rows=$limit&page=$page&output=json"
+        val json = getText(url) ?: return PageResult(emptyList(), 0, false)
+        val base = ArchiveSearch.parseSearchWithTotal(json)
+        return base.copy(hasMore = page * limit < base.total)
     }
 
     /** Identificadores de Archive.org con acceso público para un título+autor
@@ -231,20 +218,23 @@ object ApiClient {
     }
 
     /** Descarga un libro: intenta la URL primaria con 1 reintento (espera
-     *  ~1.5 s) y, si sigue fallando, usa el respaldo robusto de Internet
-     *  Archive: busca hasta 5 copias públicas en Open Library, confirma en
-     *  la metadata de cada una que exista un .epub real y las prueba en
-     *  orden hasta que una baje con bytes mágicos válidos. Timeouts largos
-     *  para Archive.org (30 s conexión, 120 s lectura). */
+     *  ~1.5 s) y, si sigue fallando, usa los respaldos en orden: Internet
+     *  Archive (el identificador propio del libro primero, si se conoce;
+     *  luego hasta 5 copias públicas en Open Library, confirma en la
+     *  metadata de cada una que exista un .epub/.pdf real y las prueba en
+     *  orden) y Standard Ebooks (otro host distinto, por si Archive.org
+     *  falla o no tiene el libro). Timeouts largos para los respaldos
+     *  (30 s conexión, 120 s lectura). */
     fun downloadBook(
         urlPrimaria: String,
         formato: String,
         destino: File,
         titulo: String,
         autor: String,
+        iaId: String? = null,
         onProgress: (Int) -> Unit = {}
     ): Boolean = downloadBookDetailed(
-        urlPrimaria, formato, destino, titulo, autor, null, onProgress
+        urlPrimaria, formato, destino, titulo, autor, null, iaId, onProgress
     ).ok
 
     fun downloadBookDetailed(
@@ -254,6 +244,7 @@ object ApiClient {
         titulo: String,
         autor: String,
         errorLogFile: File? = null,
+        iaId: String? = null,
         onProgress: (Int) -> Unit = {}
     ): DownloadResult {
         val log = StringBuilder()
@@ -278,14 +269,12 @@ object ApiClient {
             paso("Búsqueda de respaldos: falló (${e.message})")
             emptyList()
         }
-        paso("Búsqueda de respaldos para «$titulo» / $autor: ${candidatos.size} candidato(s)")
-        if (candidatos.isEmpty()) {
-            return fail(
-                "No se encontró ninguna copia gratuita de este libro para descargarlo.",
-                log, errorLogFile
-            )
-        }
-        for (ia in candidatos) {
+        // Si el libro ya trae su identificador de Archive.org (resultados
+        // de Open Library y de Archive.org), se prueba PRIMERO: su metadata
+        // dice el nombre real del .epub/.pdf.
+        val todos = (listOfNotNull(iaId) + candidatos).distinct()
+        paso("Búsqueda de respaldos para «$titulo» / $autor: ${todos.size} candidato(s)")
+        for (ia in todos) {
             val ext = if (formato.lowercase() == "pdf") ".pdf" else ".epub"
             val nombreArchivo = try { archiveFileName(ia, ext) } catch (_: Exception) { null }
             if (nombreArchivo == null) {
@@ -301,6 +290,11 @@ object ApiClient {
             paso("Respaldo $ia: $urlRespaldo -> ${describe(intento)}")
             if (intento.ok) return DownloadResult(true)
         }
+        // Tercer respaldo: Standard Ebooks, otro host distinto. También se
+        // intenta cuando Open Library no devolvió candidatos (ese era el
+        // caso del teléfono: la búsqueda OL venía vacía y no quedaba nada).
+        val se = tryStandardEbooksFallback(titulo, formato, destino, onProgress, log)
+        if (se?.ok == true) return DownloadResult(true)
         val ultimo = log.toString()
         val mensaje = when {
             ultimo.contains("HTTP 503") -> "El servidor está en mantenimiento en este momento. Inténtalo más tarde."
@@ -308,9 +302,60 @@ object ApiClient {
             ultimo.contains("HTTP 404") -> "El libro no se encontró en el servidor. Puede que ya no esté disponible ahí."
             ultimo.contains("no es un epub válido") || ultimo.contains("no es un pdf válido") ->
                 "El archivo que llegó del servidor no es un libro válido."
+            ultimo.contains("0 candidato(s)") && ultimo.contains("no tiene") ->
+                "No se encontró ninguna copia gratuita de este libro para descargarlo."
             else -> "No se pudo descargar. Revisa tu conexión e inténtalo más tarde."
         }
         return fail(mensaje, log, errorLogFile)
+    }
+
+    /** Tercer respaldo de descarga: Standard Ebooks. Busca el libro por
+     *  título y, si SE lo tiene, baja su ePub con los mismos timeouts
+     *  largos y la misma validación de bytes mágicos que Archive.org.
+     *  Solo ePub (SE no sirve PDF). Devuelve null si SE no tiene el libro
+     *  o la búsqueda falló; si lo intentó, el intento (ok o no). El
+     *  parámetro search existe para poder probar el respaldo sin red. */
+    internal fun tryStandardEbooksFallback(
+        titulo: String,
+        formato: String,
+        destino: File,
+        onProgress: (Int) -> Unit,
+        log: StringBuilder,
+        search: (String) -> List<Book> = StandardEbooks::search
+    ): DownloadAttempt? {
+        if (formato.lowercase() != "epub") {
+            log.append("Respaldo Standard Ebooks: solo sirve ePub, se salta\n")
+            return null
+        }
+        val results = try { search(titulo) } catch (e: Exception) {
+            log.append("Respaldo Standard Ebooks: la búsqueda falló (${e.message})\n")
+            return null
+        }
+        val book = pickStandardEbooksResult(results, titulo)
+        if (book?.epubUrl.isNullOrBlank()) {
+            log.append("Respaldo Standard Ebooks: no tiene «$titulo»\n")
+            return null
+        }
+        val intento = downloadFileReport(
+            book.epubUrl!!, destino, onProgress, formato,
+            connectTimeoutMs = 30000, readTimeoutMs = 120000
+        )
+        log.append("Respaldo Standard Ebooks: ${book.epubUrl} -> ${describe(intento)}\n")
+        return intento
+    }
+
+    /** El mejor resultado de SE para un título: coincidencia exacta
+     *  (normalizada, sin tildes ni mayúsculas) primero; si no hay, el
+     *  primero cuyo título contenga al buscado o viceversa. Null si
+     *  ninguno se parece. Visible para tests. */
+    internal fun pickStandardEbooksResult(results: List<Book>, titulo: String): Book? {
+        if (results.isEmpty() || titulo.isBlank()) return null
+        val norm = BookSources.normalize(titulo)
+        results.firstOrNull { BookSources.normalize(it.title) == norm }?.let { return it }
+        return results.firstOrNull { r ->
+            val t = BookSources.normalize(r.title)
+            t.contains(norm) || norm.contains(t)
+        }
     }
 
     private fun describe(a: DownloadAttempt): String =
@@ -321,7 +366,7 @@ object ApiClient {
         try {
             errorLogFile?.let {
                 it.parentFile?.mkdirs()
-                it.writeText("Biblioteca Particular — fallo de descarga\n$detalle")
+                it.writeText("Libreria Novna — fallo de descarga\n$detalle")
             }
         } catch (_: Exception) { /* el reporte no debe romper nada */ }
         return DownloadResult(false, mensaje, detalle)

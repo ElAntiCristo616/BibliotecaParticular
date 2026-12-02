@@ -16,23 +16,23 @@ class ReadingProgressTest {
     }
 
     @Test fun epubProgress_isChapterBased() {
-        val b = DownloadedBook("gutenberg-2000", "Don Quijote", "Cervantes", "epub", "/tmp/x.epub", null,
+        val b = DownloadedBook("ol-2000", "Don Quijote", "Cervantes", "epub", "/tmp/x.epub", null,
             epubChapter = 4, epubTotalChapters = 9)
         assertEquals(50, b.progressPercent())
     }
 
     @Test fun pdfProgress_isPageBased() {
-        val b = DownloadedBook("gutenberg-2000", "Don Quijote", "Cervantes", "pdf", "/tmp/x.pdf", null,
+        val b = DownloadedBook("ol-2000", "Don Quijote", "Cervantes", "pdf", "/tmp/x.pdf", null,
             pdfPage = 9, pdfTotalPages = 10)
         assertEquals(100, b.progressPercent())
     }
 
     @Test fun position_saveAndRestore_roundTrips() {
         val store = tmpStore()
-        store.addOrUpdate(DownloadedBook("gutenberg-84", "Frankenstein", "Shelley", "epub", "/tmp/f.epub", null,
+        store.addOrUpdate(DownloadedBook("ol-84", "Frankenstein", "Shelley", "epub", "/tmp/f.epub", null,
             epubTotalChapters = 24))
-        store.updatePosition("gutenberg-84") { it.copy(epubChapter = 7, epubScrollY = 320) }
-        val back = store.find("gutenberg-84")!!
+        store.updatePosition("ol-84") { it.copy(epubChapter = 7, epubScrollY = 320) }
+        val back = store.find("ol-84")!!
         assertEquals(7, back.epubChapter)
         assertEquals(320, back.epubScrollY)
         assertEquals(24, back.epubTotalChapters)

@@ -3,10 +3,15 @@ package com.elanticristo616.bibliotecaparticular
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.elanticristo616.bibliotecaparticular.data.ApiClient
+import com.elanticristo616.bibliotecaparticular.data.ArchiveSearch
 import com.elanticristo616.bibliotecaparticular.data.BundledBooks
+import com.elanticristo616.bibliotecaparticular.data.CoverLoader
 import com.elanticristo616.bibliotecaparticular.data.FileMagic
 import com.elanticristo616.bibliotecaparticular.data.StandardEbooks
 import com.elanticristo616.bibliotecaparticular.data.Wikisource
+import android.widget.ImageView
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume
 import org.junit.Test
@@ -52,20 +57,87 @@ class SourcesInstrumentedTest {
     @Test
     fun descargaRealDeMobyDickConRespaldoRobusto() {
         hasInternet()
-        // La primaria (Gutenberg) está en 503: el test pasa solo si el
-        // respaldo robusto de Archive.org (hasta 5 candidatos, metadata)
-        // logra bajar Moby Dick de verdad.
+        // La primaria está muerta (host inexistente): el test pasa solo si
+        // el respaldo robusto de Archive.org (candidatos de Open Library,
+        // metadata) logra bajar Moby Dick de verdad.
         val dest = File(File(ctx.cacheDir, "temp_test"), "moby.epub")
         val result = ApiClient.downloadBookDetailed(
-            "https://www.gutenberg.org/ebooks/2701.epub.images",
+            "https://example.invalid/moby.epub",
             "epub", dest, "Moby Dick", "Melville, Herman", null
         ) {}
         assertTrue(
-            "downloadBook no pudo bajar Moby Dick ni por Gutenberg ni por Archive.org. Detalle: ${result.detalle}",
+            "downloadBook no pudo bajar Moby Dick con el respaldo de Archive.org. Detalle: ${result.detalle}",
             result.ok
         )
+        assertTrue("El respaldo de Archive.org no se intentó", result.detalle.contains("Respaldo"))
         assertEpubValido(dest)
         abreLectorTemporal(dest)
+    }
+
+    @Test
+    fun standardEbooks_respaldoDescargaOrgulloYPrejuicio() {
+        hasInternet()
+        // Primaria muerta Y autor inventado (Open Library no devuelve
+        // candidatos): solo Standard Ebooks puede salvarlo. Verificado en
+        // vivo: el ePub de P&P en SE es de 831 KB.
+        val dest = File(File(ctx.cacheDir, "temp_test"), "pp_se.epub")
+        val result = ApiClient.downloadBookDetailed(
+            "https://example.invalid/pride.epub",
+            "epub", dest, "Pride and Prejudice", "Autor Inventado", null
+        ) {}
+        assertTrue(
+            "El respaldo de Standard Ebooks no pudo bajar Orgullo y Prejuicio. Detalle: ${result.detalle}",
+            result.ok
+        )
+        assertTrue("Standard Ebooks no se intentó", result.detalle.contains("Standard Ebooks"))
+        assertEpubValido(dest)
+    }
+
+    @Test
+    fun archiveSearch_buscaMobyDickYPaginaSinDuplicados() {
+        hasInternet()
+        val p1 = ArchiveSearch.searchPage("moby dick", 1)
+        assertTrue("Archive.org no devolvió resultados para «moby dick»", p1.books.isNotEmpty())
+        assertTrue("La página 1 de Archive.org no trae Moby Dick",
+            p1.books.any { it.title.contains("Moby", ignoreCase = true) })
+        val p2 = ArchiveSearch.searchPage("moby dick", 2)
+        assertTrue("La página 2 de Archive.org está vacía", p2.books.isNotEmpty())
+        val k1 = p1.books.map { it.key }.toSet()
+        val k2 = p2.books.map { it.key }.toSet()
+        assertTrue("Las páginas 1 y 2 de Archive.org se repiten", k1.intersect(k2).isEmpty())
+    }
+
+    @Test
+    fun openLibrary_paginaUnoYDosSinDuplicados() {
+        hasInternet()
+        val p1 = ApiClient.searchOpenLibraryPage("moby dick", 1)
+        assertTrue("Open Library no devolvió resultados para «moby dick»", p1.books.isNotEmpty())
+        val p2 = ApiClient.searchOpenLibraryPage("moby dick", 2)
+        assertTrue("La página 2 de Open Library está vacía", p2.books.isNotEmpty())
+        val k1 = p1.books.map { it.key }.toSet()
+        val k2 = p2.books.map { it.key }.toSet()
+        assertTrue("Las páginas 1 y 2 de Open Library se repiten", k1.intersect(k2).isEmpty())
+        assertTrue("El total de Open Library es 0", p1.total > 0)
+    }
+
+    @Test
+    fun openLibrary_portadaDeDonQuijoteCarga() {
+        hasInternet()
+        // Portada de Open Library (la de Don Quijote, cover_i verificado
+        // en vivo): debe cargar el bitmap, no quedarse en letra.
+        val cover = ApiClient.findOpenLibraryCover("Don Quijote de la Mancha", "Cervantes")
+        assertNotNull("Open Library no devolvió portada para Don Quijote", cover)
+        val latch = java.util.concurrent.CountDownLatch(1)
+        val cargada = java.util.concurrent.atomic.AtomicBoolean(false)
+        val view = ImageView(ctx)
+        CoverLoader.load(ctx.cacheDir, cover, view, 0xFF1565C0.toInt(),
+            "Don Quijote de la Mancha", "Cervantes") { ok ->
+            cargada.set(ok)
+            latch.countDown()
+        }
+        assertTrue("La portada de Open Library no cargó en 60 s", latch.await(60, java.util.concurrent.TimeUnit.SECONDS))
+        assertTrue("CoverLoader reportó que la portada no cargó", cargada.get())
+        assertNotNull("El ImageView no tiene bitmap", view.drawable)
     }
 
     @Test

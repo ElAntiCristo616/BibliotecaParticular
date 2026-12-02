@@ -6,7 +6,7 @@ import java.io.File
 /** Caché local de listas por categoría: el Inicio muestra lo guardado al
  *  instante y refresca en segundo plano, así un toque no vuelve a esperar
  *  a la red. Un archivo roto o ausente devuelve lista vacía, jamás cierra
- *  la app. Fuentes: para_ti, clasicos, novelas, poesia, espanol. */
+ *  la app. Claves: para_ti y genero_<slug> (un género por clave). */
 object ListCache {
     private val SAFE = Regex("^[a-z0-9_]+$")
 

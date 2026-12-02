@@ -1,9 +1,9 @@
-name: Biblioteca Particular v2.0.0
+name: Libreria Novna v2.0.1
 permissions:
   contents: write
 on:
   push:
-    tags: ['v2.0.0']
+    tags: ['v2.0.1']
   workflow_dispatch:
 
 jobs:
@@ -69,28 +69,28 @@ jobs:
         run: |
           APK=$(ls app/build/outputs/apk/biblioteca/release/*-uni.apk | head -n 1)
           echo "APK: $APK"
-          cp "$APK" BibliotecaParticular-2.0.0.apk
-          ls -la BibliotecaParticular-2.0.0.apk
+          cp "$APK" BibliotecaParticular-2.0.1.apk
+          ls -la BibliotecaParticular-2.0.1.apk
           AAPT="$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt"
-          "$AAPT" dump badging BibliotecaParticular-2.0.0.apk | grep -E "package:|sdkVersion|targetSdkVersion|launchable-activity"
-          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs BibliotecaParticular-2.0.0.apk
-          sha256sum BibliotecaParticular-2.0.0.apk
+          "$AAPT" dump badging BibliotecaParticular-2.0.1.apk | grep -E "package:|sdkVersion|targetSdkVersion|launchable-activity"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs BibliotecaParticular-2.0.1.apk
+          sha256sum BibliotecaParticular-2.0.1.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BibliotecaParticular-2.0.0
-          path: BibliotecaParticular-2.0.0.apk
+          name: BibliotecaParticular-2.0.1
+          path: BibliotecaParticular-2.0.1.apk
       - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v2.0.0')
+        if: startsWith(github.ref, 'refs/tags/v2.0.1')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Idempotente: si la release ya existe (re-tag tras un fix), se
           # sube el APK encima en vez de fallar.
-          gh release create "v2.0.0" BibliotecaParticular-2.0.0.apk \
-            --title "Biblioteca Particular 2.0.0" \
-            --notes "Biblioteca Particular 2.0.0 sobre Librera Reader (GPL-3.0). Lector ePub y PDF, 33 libros incluidos sin internet, búsqueda en Gutenberg, Open Library, Standard Ebooks y Wikisource, descarga con respaldo en Archive.org. Sin anuncios, sin cuentas." \
-            || gh release upload "v2.0.0" BibliotecaParticular-2.0.0.apk --clobber
+          gh release create "v2.0.1" BibliotecaParticular-2.0.1.apk \
+            --title "Libreria Novna 2.0.1" \
+            --notes "Libreria Novna 2.0.1 sobre Librera Reader (GPL-3.0). Sin Gutenberg: catálogo de Open Library + Internet Archive (dominio público), descarga con respaldo en Archive.org y Standard Ebooks, portadas de Open Library. Inicio con todos los libros paginados, barra lateral de géneros y buscador con Cargar más. Lector ePub y PDF, 33 libros incluidos sin internet. Sin anuncios, sin cuentas." \
+            || gh release upload "v2.0.1" BibliotecaParticular-2.0.1.apk --clobber
 
   # Tests instrumentados en emulador: arranque de la Tienda (RESUMED),
   # descarga real de Moby Dick con el respaldo robusto y apertura del
@@ -162,7 +162,7 @@ jobs:
           api-level: 30
           arch: x86_64
           target: google_apis
-          # Solo los tests instrumentados de Biblioteca Particular: los
+          # Solo los tests instrumentados de Libreria Novna: los
           # device tests de Librera (motores foliate/pdfium) son de upstream
           # y no aplican a esta flavor; se reportan aparte, no en este job.
           script: ./gradlew :app:connectedBibliotecaDebugAndroidTest -Pmupdf=1.28.5 --stacktrace -Pandroid.testInstrumentationRunnerArguments.package=com.elanticristo616.bibliotecaparticular
