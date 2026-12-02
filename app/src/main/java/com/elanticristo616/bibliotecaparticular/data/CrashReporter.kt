@@ -18,6 +18,7 @@ object CrashReporter {
     private const val MAX_CHARS = 8000
 
     /** Instala el manejador global. Debe llamarse lo antes posible al arrancar la app. */
+    @JvmStatic
     fun install(filesDir: File, externalDir: File?, versionName: String) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->

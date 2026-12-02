@@ -51,6 +51,7 @@ object BundledBooks {
      *  aún no está) y lo anota en LibraryStore como incluido en la app. Es
      *  idempotente: en cada arranque repara lo que falte sin duplicar. Debe
      *  llamarse en un hilo de fondo (copiar ~30 MB tarda unos segundos). */
+    @JvmStatic
     fun registerIfNeeded(context: Context) {
         try {
             val store = LibraryStore(File(context.filesDir, "library.json"))
