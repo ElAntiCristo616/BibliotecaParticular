@@ -33,6 +33,11 @@ jobs:
           # ~/.gradle/gradle.properties (sin el, ndk-build no se encuentra).
           mkdir -p ~/.gradle
           echo "librera_ndk_dir=$NDK" >> ~/.gradle/gradle.properties
+          # app/build.gradle evalua TODOS los flavors al configurar el
+          # proyecto y los flavors pro/librera leen estas claves como
+          # propiedades sin valor por defecto; vacias bastan (la flavor
+          # biblioteca pone las suyas a "" y no usa AdMob ni Drive).
+          printf '%s\n' "pro_appGdriveKey=" "librera_appGdriveKey=" "librera_admobAppId=" "librera_admobBannerId=" "librera_admobFullId=" "librera_admobRewardId=" >> ~/.gradle/gradle.properties
       - name: Decode keystore
         run: |
           echo "${{ secrets.BIBLIOTECA_KEYSTORE_BASE64 }}" | base64 -d > "$HOME/biblioteca.keystore"
@@ -111,6 +116,11 @@ jobs:
           # ~/.gradle/gradle.properties (sin el, ndk-build no se encuentra).
           mkdir -p ~/.gradle
           echo "librera_ndk_dir=$NDK" >> ~/.gradle/gradle.properties
+          # app/build.gradle evalua TODOS los flavors al configurar el
+          # proyecto y los flavors pro/librera leen estas claves como
+          # propiedades sin valor por defecto; vacias bastan (la flavor
+          # biblioteca pone las suyas a "" y no usa AdMob ni Drive).
+          printf '%s\n' "pro_appGdriveKey=" "librera_appGdriveKey=" "librera_admobAppId=" "librera_admobBannerId=" "librera_admobFullId=" "librera_admobRewardId=" >> ~/.gradle/gradle.properties
       - name: Decode keystore
         run: |
           echo "${{ secrets.BIBLIOTECA_KEYSTORE_BASE64 }}" | base64 -d > "$HOME/biblioteca.keystore"
