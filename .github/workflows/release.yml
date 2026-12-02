@@ -25,7 +25,16 @@ jobs:
           packages: platform-tools
       - name: Install SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37" "build-tools;36.0.0" "ndk;27.3.13750724"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
+          # La plataforma android-37 (preview de Android 17) no está en el
+          # canal estable del SDK: se saca del canary (3), dev (2) o beta (1).
+          for ch in 3 2 1; do
+            if sdkmanager --channel=$ch "platforms;android-37"; then
+              echo "android-37 instalado del canal $ch"
+              break
+            fi
+          done
+          ls "$ANDROID_SDK_ROOT/platforms/android-37/android.jar" || { echo "ERROR: no se pudo instalar platforms;android-37"; exit 1; }
           NDK="$ANDROID_SDK_ROOT/ndk/27.3.13750724"
           echo "ANDROID_NDK_HOME=$NDK" >> $GITHUB_ENV
           echo "ANDROID_NDK=$NDK" >> $GITHUB_ENV
@@ -99,7 +108,16 @@ jobs:
           packages: platform-tools
       - name: Install SDK packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37" "build-tools;36.0.0" "ndk;27.3.13750724"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
+          # La plataforma android-37 (preview de Android 17) no está en el
+          # canal estable del SDK: se saca del canary (3), dev (2) o beta (1).
+          for ch in 3 2 1; do
+            if sdkmanager --channel=$ch "platforms;android-37"; then
+              echo "android-37 instalado del canal $ch"
+              break
+            fi
+          done
+          ls "$ANDROID_SDK_ROOT/platforms/android-37/android.jar" || { echo "ERROR: no se pudo instalar platforms;android-37"; exit 1; }
           NDK="$ANDROID_SDK_ROOT/ndk/27.3.13750724"
           echo "ANDROID_NDK_HOME=$NDK" >> $GITHUB_ENV
           echo "ANDROID_NDK=$NDK" >> $GITHUB_ENV
