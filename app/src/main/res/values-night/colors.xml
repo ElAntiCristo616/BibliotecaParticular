@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#121212</color>
+    <color name="card">#1e1e1e</color>
+    <color name="text">#E8E8E8</color>
+    <color name="muted">#AAAAAA</color>
+    <color name="accent">#8ab4f8</color>
+    <color name="accent_light">#1e3a5f</color>
+    <color name="chip_off">#2A2A2A</color>
+    <color name="chip_text">#E8E8E8</color>
+    <color name="divider">#333333</color>
+    <color name="hero_start">#1a5fb8</color>
+    <color name="hero_end">#6a1b9a</color>
+    <color name="avatar_bg">#7b1fa2</color>
+</resources>

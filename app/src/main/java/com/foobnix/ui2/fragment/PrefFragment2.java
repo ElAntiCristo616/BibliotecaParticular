@@ -357,6 +357,7 @@ public class PrefFragment2 extends UIFragment {
                                        final Bundle savedInstanceState) {
         inflate = inflater.inflate(R.layout.fragment_preferences, container, false);
         markAppBoxes(inflate);
+        hideExternalAppBoxes(inflate);
 
         singIn = inflate.findViewById(R.id.signIn);
         syncInfo = inflate.findViewById(R.id.syncInfo);
@@ -3012,7 +3013,34 @@ public class PrefFragment2 extends UIFragment {
             R.id.openWiki, R.id.onTelegram};
 
     /** The flavours that are the app to stay on; every other one is asked to move. */
-    private static final List<String> CURRENT_FLAVORS = Arrays.asList("librera", "pro", "fdroid");
+    private static final List<String> CURRENT_FLAVORS = Arrays.asList("librera", "pro", "fdroid", "biblioteca");
+
+    /**
+     * Biblioteca Particular: en "Acerca de" no se muestra nada que señale a
+     * algo que no es de la app (sitio, beta, wiki, Telegram, valorar, PRO,
+     * LibreraX, novedades, licencias, correo de soporte). La versión real sí
+     * se muestra. Las licencias de terceros se conservan en el repositorio.
+     */
+    private static void hideExternalAppBoxes(View root) {
+        if (!"biblioteca".equals(AppsConfig.FLAVOR)) {
+            return;
+        }
+        for (int id : APP_BOXES) {
+            View view = root.findViewById(id);
+            if (view == null) {
+                continue;
+            }
+            android.view.ViewParent parent = view.getParent();
+            if (parent instanceof android.widget.LinearLayout
+                    && ((android.widget.LinearLayout) parent).getChildCount() == 2) {
+                // La caja es una fila con su icono: se esconde la fila entera.
+                ((View) parent).setVisibility(View.GONE);
+            } else {
+                // La caja es un texto suelto en la sección: solo ella.
+                view.setVisibility(View.GONE);
+            }
+        }
+    }
 
     /** "Please update to ... Librera Reader or LibreraX", each name a link to where it is got. */
     private void showUpdateNotice(TextView notice) {

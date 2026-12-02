@@ -139,6 +139,30 @@ android {
             versionNameSuffix = '-fdroid'
         }
         /**
+         * Biblioteca Particular: la app de libros en español, con el lector de
+         * Librera dentro. Igual que fdroid (sin servicios de Google, sin
+         * anuncios, con MuPDF), pero con su propio nombre, icono y paquete.
+         * El taskName no contiene "Fdroid", así que el versionCode sale de
+         * appCodeNumber en app/gradle.properties.
+         */
+        biblioteca {
+            minSdk = libs.versions.minSdk.get().toInteger()
+            dimension = "version"
+            applicationId = "com.elanticristo616.bibliotecaparticular"
+            manifestPlaceholders = [
+                    appName      : "Biblioteca Particular",
+                    appIcon      : "@drawable/ic_book",
+                    appRoundIcon : "@drawable/ic_book",
+                    appWebClientId: "",
+                    appGdriveKey : "",
+                    admobAppId   : "",
+                    admobBannerId: "",
+                    admobFullId  : "",
+                    admobRewardId  : "",
+                    appSafeMode  : "true"
+            ]
+        }
+        /**
          * fdroid and pro, built without MuPDF: a PDF is rendered by PDFium, a reflowable book is
          * laid out by foliate-js in a WebView and a comic archive has its images decoded straight
          * to bitmaps. They carry every native library the other flavours do - DjVu, the .doc and
@@ -309,6 +333,14 @@ android {
             java.srcDirs += 'src/noGms/java'
             assets.srcDirs = ['src/fdroid/assets', 'src/fdroid/assets/']
         }
+        // Biblioteca Particular: igual que fdroid (sin servicios de Google),
+        // con el manifiesto y los recursos de fdroid (servicio DjVu, etc.).
+        biblioteca {
+            java.srcDirs += 'src/noGms/java'
+            assets.srcDirs = ['src/fdroid/assets', 'src/fdroid/assets/']
+            manifest.srcFile 'src/fdroid/AndroidManifest.xml'
+            res.srcDirs += 'src/fdroid/res'
+        }
         // The MuPDF-free builds take their native libraries from src/noMupdf/jniLibs: the
         // libs-nomupdf the link script fills, every library of the MuPDF build but libmupdf.so.
         // src/main/jniLibs is part of every variant too, and the flavour's copies win over it;
@@ -360,6 +392,7 @@ dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     proImplementation project(':libPro')
     fdroidImplementation project(':libPro')
+    bibliotecaImplementation project(':libPro')
     proWImplementation project(':libPro')
     fdroidWImplementation project(':libPro')
 

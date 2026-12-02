@@ -77,7 +77,21 @@ public class LibreraApp extends Application {
 //        }
         super.onCreate();
 
-        //AppsConfig.loadEngine(this);
+        // Biblioteca Particular: reporte de cierres y pack sin internet, antes
+        // que cualquier activity (igual que hacía su Application propia).
+        try {
+            String version = "desconocida";
+            try {
+                version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+                if (version == null) version = "desconocida";
+            } catch (Exception ignored) {
+            }
+            com.elanticristo616.bibliotecaparticular.data.CrashReporter.install(
+                    getFilesDir(), getExternalFilesDir(null), version);
+            new Thread(() -> com.elanticristo616.bibliotecaparticular.data.BundledBooks.registerIfNeeded(this)).start();
+        } catch (Exception ignored) {
+            // El reporte del cierre y el pack jamás deben romper el arranque.
+        }
 
         context = getApplicationContext();
 

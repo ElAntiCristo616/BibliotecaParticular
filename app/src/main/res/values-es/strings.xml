@@ -252,7 +252,7 @@
    <string name="storage">Almacenamiento</string>
    <string name="add_all_books_with_permission">Permite que la aplicación examine tu carpeta de Descargas para añadir libros automáticamente a tu biblioteca, por favor.</string>
    <string name="allow_access_to_see_files">Permite el acceso a todos los archivos para ver los libros de esta carpeta. Sin él solo se muestran sus carpetas.</string>
-   <string name="save_settings_in_librera_folder">Guardar la configuración y el progreso de lectura en la carpeta Librera.</string>
+   <string name="save_settings_in_librera_folder">Guardar la configuración y el progreso de lectura en la carpeta Biblioteca Particular.</string>
    <string name="regrant_folder_title">Permitir de nuevo el acceso a la carpeta</string>
    <string name="regrant_folder_msg">La aplicación ya no puede leer %1$s: Android retira el acceso a las carpetas al reinstalar la aplicación. Vuelve a elegir la carpeta en la siguiente pantalla.</string>
    <string name="remind_msg">Por favor tómese un respiro y descanse sus ojos.</string>
@@ -454,7 +454,7 @@
    <string name="number">Número</string>
    <string name="percent">Por ciento</string>
    <string name="awards">Premios</string>
-   <string name="close_book_and_application">Cerrar Librera</string>
+   <string name="close_book_and_application">Salir de la app</string>
    <string name="percent_and_number">Ambos</string>
    <string name="current_page">Progreso</string>
    <string name="backup_folder">Copia de seguridad</string>
@@ -503,7 +503,7 @@
    <string name="cloud_not_connected">La nube no está conectada</string>
    <string name="cloud_sync_folder">Carpeta de sincronización de la nube</string>
    <string name="clouds">Nubes</string>
-   <string name="librera_cloud">Nube de Librera</string>
+   <string name="librera_cloud">Nube</string>
    <string name="hide_search_bar">Ocultar barra de búsqueda</string>
    <string name="show_search_bar">Mostrar barra de búsqueda</string>
    <string name="never">Nunca</string>
@@ -727,8 +727,8 @@
    <string name="single_tap">Un solo toque</string>
    <string name="long_tap">Toque largo</string>
    <string name="select_mode">Seleccionar modo</string>
-   <string name="msg_migration">Transfiera el directorio [Librera] a otro dispositivo para migrar sus datos.</string>
-   <string name="msg_sync">Sincronizar la carpeta [Librera] con otros dispositivos a través de Google Drive o aplicaciones de terceros.</string>
+   <string name="msg_migration">Transfiera el directorio [Biblioteca Particular] a otro dispositivo para migrar sus datos.</string>
+   <string name="msg_sync">Sincronizar la carpeta [Biblioteca Particular] con otros dispositivos a través de Google Drive o aplicaciones de terceros.</string>
    <string name="display_alert_if_cropping_is_on">Mostrar alerta si el recorte está activado</string>
    <string name="scan_for_new_books_at_launch">Escanear en busca de libros nuevos en el lanzamiento</string>
    <string name="show_contrast_and_brightness_button">Mostrar el botón de contraste y brillo</string>
