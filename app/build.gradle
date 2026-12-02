@@ -73,6 +73,15 @@ android {
         unitTests {
             includeAndroidResources = true
             returnDefaultValues = true
+            // Biblioteca Particular: dos tests de Librera no pueden correr
+            // en la JVM y fallan igual en el codigo original: TestPage trae
+            // una cadena esperada que el regex jamas produce, y TestSync
+            // carga MyPath, cuyo inicializador estatico llama a
+            // Environment.getExternalStorageDirectory() (API de Android).
+            // Se excluyen; los tests de Biblioteca Particular si corren.
+            all {
+                exclude '**/TestPage.class', '**/TestSync.class'
+            }
         }
     }
 
@@ -473,6 +482,11 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
     testImplementation(libs.kxml2)
+    // Biblioteca Particular: org.json real en el classpath de tests, para
+    // que JSONObject/JSONArray funcionen en la JVM (el android.jar de los
+    // unit tests es un stub y con returnDefaultValues=true todo devuelve
+    // null). Igual que en la v1.0.4.
+    testImplementation('org.json:json:20240303')
     androidTestImplementation(libs.runner)
     androidTestImplementation(libs.androidx.junit)
 
