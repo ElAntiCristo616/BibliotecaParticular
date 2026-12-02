@@ -29,6 +29,10 @@ jobs:
           NDK="$ANDROID_SDK_ROOT/ndk/27.3.13750724"
           echo "ANDROID_NDK_HOME=$NDK" >> $GITHUB_ENV
           echo "ANDROID_NDK=$NDK" >> $GITHUB_ENV
+          # El script link_to_mupdf lee el NDK de librera_ndk_dir en
+          # ~/.gradle/gradle.properties (sin el, ndk-build no se encuentra).
+          mkdir -p ~/.gradle
+          echo "librera_ndk_dir=$NDK" >> ~/.gradle/gradle.properties
       - name: Cache MuPDF
         uses: actions/cache@v4
         with:
@@ -36,7 +40,7 @@ jobs:
           key: mupdf-1.28.5-v1
       - name: Build MuPDF native libs + fonts
         run: |
-          bash Builder/fonts.sh
+          (cd Builder && bash fonts.sh)
           bash Builder/link_to_mupdf_1.28.5.sh
       - name: Unit tests
         run: ./gradlew :app:testBibliotecaDebugUnitTest -Pmupdf=1.28.5 --stacktrace
@@ -103,6 +107,10 @@ jobs:
           NDK="$ANDROID_SDK_ROOT/ndk/27.3.13750724"
           echo "ANDROID_NDK_HOME=$NDK" >> $GITHUB_ENV
           echo "ANDROID_NDK=$NDK" >> $GITHUB_ENV
+          # El script link_to_mupdf lee el NDK de librera_ndk_dir en
+          # ~/.gradle/gradle.properties (sin el, ndk-build no se encuentra).
+          mkdir -p ~/.gradle
+          echo "librera_ndk_dir=$NDK" >> ~/.gradle/gradle.properties
       - name: Cache MuPDF
         uses: actions/cache@v4
         with:
@@ -110,7 +118,7 @@ jobs:
           key: mupdf-1.28.5-v1
       - name: Build MuPDF native libs + fonts
         run: |
-          bash Builder/fonts.sh
+          (cd Builder && bash fonts.sh)
           bash Builder/link_to_mupdf_1.28.5.sh
       - name: Enable KVM
         run: |
