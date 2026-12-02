@@ -1,9 +1,5 @@
 package com.elanticristo616.bibliotecaparticular
 
-import android.content.Intent
-import android.net.Uri
-import androidx.lifecycle.Lifecycle
-import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.elanticristo616.bibliotecaparticular.data.ApiClient
@@ -11,8 +7,6 @@ import com.elanticristo616.bibliotecaparticular.data.BundledBooks
 import com.elanticristo616.bibliotecaparticular.data.FileMagic
 import com.elanticristo616.bibliotecaparticular.data.StandardEbooks
 import com.elanticristo616.bibliotecaparticular.data.Wikisource
-import com.foobnix.OpenerActivity
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume
 import org.junit.Test
@@ -47,23 +41,12 @@ class SourcesInstrumentedTest {
     }
 
     /**
-     * Abre un ePub con el lector de Librera por OpenerActivity (ACTION_VIEW).
-     * Si no se puede abrir, OpenerActivity muestra un error y se cierra; si
-     * se abre, queda viva detrás del lector.
+     * Abre un ePub con el lector de Librera y verifica que quedó en primer
+     * plano (ver ReaderLaunchHelper: OpenerActivity es un trampolín que se
+     * cierra sola, no se puede esperar a que ella llegue a RESUMED).
      */
     private fun abreLectorTemporal(dest: File) {
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(Uri.fromFile(dest), "application/epub+zip")
-            setClass(ctx, OpenerActivity::class.java)
-        }
-        ActivityScenario.launch<OpenerActivity>(intent).use { scenario ->
-            scenario.moveToState(Lifecycle.State.RESUMED)
-            Thread.sleep(10000)
-            scenario.onActivity { activity ->
-                assertFalse("OpenerActivity se cerró: el lector de Librera no pudo abrir el ePub", activity.isFinishing)
-                assertFalse(activity.isDestroyed)
-            }
-        }
+        abreLectorYVerifica(ctx, dest)
     }
 
     @Test
@@ -108,8 +91,13 @@ class SourcesInstrumentedTest {
             ?: results[0]
         assertTrue("El resultado no trae URL de ePub", !cuento.epubUrl.isNullOrBlank())
         val dest = File(File(ctx.cacheDir, "temp_test"), "monte.epub")
-        val ok = ApiClient.downloadBook(cuento.epubUrl!!, "epub", dest, cuento.title, cuento.author) {}
-        assertTrue("No se pudo descargar el ePub de Wikisource (ws-export)", ok)
+        // downloadBookDetailed ya reintenta la primaria y da 180 s a
+        // ws-export (genera el ePub al momento); el detalle dice por qué
+        // falló si vuelve a fallar.
+        val result = ApiClient.downloadBookDetailed(
+            cuento.epubUrl!!, "epub", dest, cuento.title, cuento.author
+        ) {}
+        assertTrue("No se pudo descargar el ePub de Wikisource (ws-export). Detalle: ${result.detalle}", result.ok)
         assertEpubValido(dest)
     }
 

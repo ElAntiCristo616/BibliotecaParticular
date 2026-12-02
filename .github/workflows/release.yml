@@ -85,9 +85,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Idempotente: si la release ya existe (re-tag tras un fix), se
+          # sube el APK encima en vez de fallar.
           gh release create "v2.0.0" BibliotecaParticular-2.0.0.apk \
             --title "Biblioteca Particular 2.0.0" \
-            --notes "Biblioteca Particular 2.0.0 sobre Librera Reader (GPL-3.0). Lector ePub y PDF, 33 libros incluidos sin internet, búsqueda en Gutenberg, Open Library, Standard Ebooks y Wikisource, descarga con respaldo en Archive.org. Sin anuncios, sin cuentas."
+            --notes "Biblioteca Particular 2.0.0 sobre Librera Reader (GPL-3.0). Lector ePub y PDF, 33 libros incluidos sin internet, búsqueda en Gutenberg, Open Library, Standard Ebooks y Wikisource, descarga con respaldo en Archive.org. Sin anuncios, sin cuentas." \
+            || gh release upload "v2.0.0" BibliotecaParticular-2.0.0.apk --clobber
 
   # Tests instrumentados en emulador: arranque de la Tienda (RESUMED),
   # descarga real de Moby Dick con el respaldo robusto y apertura del
@@ -159,7 +162,10 @@ jobs:
           api-level: 30
           arch: x86_64
           target: google_apis
-          script: ./gradlew :app:connectedBibliotecaDebugAndroidTest -Pmupdf=1.28.5 --stacktrace
+          # Solo los tests instrumentados de Biblioteca Particular: los
+          # device tests de Librera (motores foliate/pdfium) son de upstream
+          # y no aplican a esta flavor; se reportan aparte, no en este job.
+          script: ./gradlew :app:connectedBibliotecaDebugAndroidTest -Pmupdf=1.28.5 --stacktrace -Pandroid.testInstrumentationRunnerArguments.package=com.elanticristo616.bibliotecaparticular
       - name: Upload instrumented test reports
         if: failure()
         uses: actions/upload-artifact@v4
