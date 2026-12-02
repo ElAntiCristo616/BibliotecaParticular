@@ -33,6 +33,16 @@ jobs:
           # ~/.gradle/gradle.properties (sin el, ndk-build no se encuentra).
           mkdir -p ~/.gradle
           echo "librera_ndk_dir=$NDK" >> ~/.gradle/gradle.properties
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.BIBLIOTECA_KEYSTORE_BASE64 }}" | base64 -d > "$HOME/biblioteca.keystore"
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<EOF
+          RELEASE_STORE_FILE=$HOME/biblioteca.keystore
+          RELEASE_STORE_PASSWORD=${{ secrets.BIBLIOTECA_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS=${{ secrets.BIBLIOTECA_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD=${{ secrets.BIBLIOTECA_KEY_PASSWORD }}
+          EOF
       - name: Cache MuPDF
         uses: actions/cache@v4
         with:
@@ -44,16 +54,6 @@ jobs:
           bash Builder/link_to_mupdf_1.28.5.sh
       - name: Unit tests
         run: ./gradlew :app:testBibliotecaDebugUnitTest -Pmupdf=1.28.5 --stacktrace
-      - name: Decode keystore
-        run: |
-          echo "${{ secrets.BIBLIOTECA_KEYSTORE_BASE64 }}" | base64 -d > "$HOME/biblioteca.keystore"
-          mkdir -p ~/.gradle
-          cat >> ~/.gradle/gradle.properties <<EOF
-          RELEASE_STORE_FILE=$HOME/biblioteca.keystore
-          RELEASE_STORE_PASSWORD=${{ secrets.BIBLIOTECA_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS=${{ secrets.BIBLIOTECA_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD=${{ secrets.BIBLIOTECA_KEY_PASSWORD }}
-          EOF
       - name: Build signed release APK
         run: ./gradlew :app:assembleBibliotecaRelease -Pmupdf=1.28.5 --stacktrace
       - name: Rename + verify APK
@@ -111,6 +111,16 @@ jobs:
           # ~/.gradle/gradle.properties (sin el, ndk-build no se encuentra).
           mkdir -p ~/.gradle
           echo "librera_ndk_dir=$NDK" >> ~/.gradle/gradle.properties
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.BIBLIOTECA_KEYSTORE_BASE64 }}" | base64 -d > "$HOME/biblioteca.keystore"
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<EOF
+          RELEASE_STORE_FILE=$HOME/biblioteca.keystore
+          RELEASE_STORE_PASSWORD=${{ secrets.BIBLIOTECA_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS=${{ secrets.BIBLIOTECA_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD=${{ secrets.BIBLIOTECA_KEY_PASSWORD }}
+          EOF
       - name: Cache MuPDF
         uses: actions/cache@v4
         with:
